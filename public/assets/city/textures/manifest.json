@@ -1,0 +1,47 @@
+{
+  "source": "https://polyhaven.com",
+  "licence": "CC0 1.0",
+  "resolution": "1k",
+  "sets": {
+    "concrete": {
+      "asset": "concrete_wall_008",
+      "page": "https://polyhaven.com/a/concrete_wall_008",
+      "size": [
+        2.71,
+        2.71
+      ]
+    },
+    "limestone": {
+      "asset": "white_sandstone_blocks_02",
+      "page": "https://polyhaven.com/a/white_sandstone_blocks_02",
+      "size": [
+        2,
+        2
+      ]
+    },
+    "sandstone": {
+      "asset": "sandstone_blocks_08",
+      "page": "https://polyhaven.com/a/sandstone_blocks_08",
+      "size": [
+        3,
+        3
+      ]
+    },
+    "rock": {
+      "asset": "cliff_side",
+      "page": "https://polyhaven.com/a/cliff_side",
+      "size": [
+        1.83,
+        1.83
+      ]
+    },
+    "riverbed": {
+      "asset": "river_small_rocks",
+      "page": "https://polyhaven.com/a/river_small_rocks",
+      "size": [
+        2.9,
+        2.9
+      ]
+    }
+  }
+}

@@ -1,0 +1,225 @@
+.dive-view {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dive-view[hidden] {
+  display: none;
+}
+.dive-glass {
+  width: 100%;
+  height: 100%;
+}
+.dive-console {
+  position: absolute;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 12px 9px 15px;
+  background: rgba(10, 28, 26, 0.87);
+  border: 1px solid #a4cab039;
+  box-shadow: 0 2px 9px #07120e70;
+  border-radius: 10px;
+  color: #e2f2e9;
+  font-variant-numeric: tabular-nums;
+}
+.dive-readouts,
+.dive-actions,
+.dive-touch {
+  display: flex;
+  gap: 8px;
+}
+.dive-readouts {
+  gap: 15px;
+}
+.dive-readouts div {
+  white-space: nowrap;
+  color: #b6cfc1;
+  font-size: 12px;
+}
+.dive-readouts small {
+  display: block;
+  color: #a4bfb1;
+  font-size: 9px;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+.dive-readouts b {
+  color: #eef5dd;
+  font:
+    600 21px/1.12 ui-monospace,
+    monospace;
+}
+.dive-console button,
+.dive-touch button {
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid #aac5b44f;
+  border-radius: 6px;
+  color: #e5eee8;
+  background: #263a34;
+  font: inherit;
+  cursor: pointer;
+  min-height: 32px;
+  padding: 3px 9px;
+}
+.dive-console button[aria-pressed='true'] {
+  color: #ecedbc;
+  border-color: #ced69b;
+}
+.dive-console button:focus-visible,
+.dive-touch button:focus-visible {
+  outline: 2px solid #a5ecd2;
+  outline-offset: 2px;
+}
+.dive-touch {
+  display: none;
+  position: absolute;
+  right: 12px;
+  bottom: 85px;
+  flex-wrap: wrap;
+  width: 136px;
+  gap: 4px;
+}
+.dive-touch button {
+  flex: 1;
+  min-width: 62px;
+  min-height: 42px;
+  background: rgba(22, 42, 34, 0.86);
+  font-size: 13px;
+  touch-action: none;
+  user-select: none;
+}
+.city-dive-row select {
+  width: 100%;
+}
+.city-root:has(.dive-view:not([hidden])) .city-canvas {
+  touch-action: none;
+}
+@media (pointer: coarse) {
+  .dive-touch {
+    display: flex;
+  }
+}
+@media (max-width: 720px) {
+  .dive-console {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 7px 9px;
+    gap: 12px;
+  }
+  .dive-console button {
+    min-height: 40px;
+  }
+  .dive-readouts {
+    gap: 9px;
+  }
+}
+.dive-kit {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+.dive-kit select {
+  flex: 1;
+  min-width: 0;
+}
+.dive-sound {
+  border: 1px solid #9cb6a24a;
+  background: transparent;
+  color: inherit;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.dive-sound[aria-pressed='false'] {
+  opacity: 0.62;
+  text-decoration: line-through;
+}
+.dive-observer[hidden] {
+  display: none;
+}
+.dive-reticle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #10221d44;
+}
+.dive-reticle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff9;
+}
+.has-fish .dive-reticle {
+  border-color: #e0efbe;
+}
+.dive-id {
+  position: absolute;
+  bottom: clamp(95px, 15vh, 160px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 40px);
+  width: max-content;
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  border-radius: 7px;
+  color: #edf5e8;
+  padding: 7px 14px;
+  background: #0b211edf;
+}
+.dive-id strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.dive-id span {
+  font-size: 12px;
+  color: #c9dacf;
+}
+.dive-id small {
+  font-variant-numeric: tabular-nums;
+  color: #c7d8b4;
+}
+.dive-id :empty {
+  display: none;
+}
+@media (max-width: 720px) {
+  .dive-id {
+    bottom: 29%;
+  }
+  .dive-console {
+    gap: 7px;
+  }
+  .dive-actions {
+    gap: 4px;
+  }
+  .dive-console button {
+    padding-inline: 6px;
+  }
+}
+
+.dive-target {
+  display: none;
+  position: absolute;
+  width: 9px;
+  height: 5px;
+  border: solid #e6f1bb;
+  border-width: 0 1px 1px;
+  transform: translate(-50%, 8px);
+  filter: drop-shadow(0 1px 2px #14241c);
+}
+.has-fish .dive-target {
+  display: block;
+}

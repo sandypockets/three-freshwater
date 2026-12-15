@@ -1,0 +1,13 @@
+.has-touch :is(.city-boat, .city-boat.is-seated) {
+  position: absolute; box-sizing: border-box; left: 50%; right: auto; top: auto; transform: translateX(-50%); bottom: calc(var(--bottom, 12px) + 58px);
+  min-height: 44px; grid-template-columns: repeat(3, auto); align-content: center; padding: 8px 12px; gap: 6px 10px;
+  max-width: calc(100% - var(--left, 12px) - var(--right, 12px)); background: #10151bc9; pointer-events: auto; cursor: pointer;
+}
+.has-touch .city-boat div:nth-child(n) { display: flex; }
+.has-touch .city-boat :is(b, div:nth-child(n) b) { font-size: 21px; min-width: 0; }
+.has-touch .city-boat small { text-align: center; margin: 0; white-space: normal; }
+.has-touch:not(.show-instruments) .city-boat small,
+.has-touch:not(.show-instruments) .city-boat div:nth-child(n+4),
+.has-touch:not(.show-instruments) .city-boat div:nth-child(2) { display: none; }
+.has-touch:not(.show-instruments) .city-boat div:nth-child(4) { display: flex; }
+.has-touch.show-instruments .city-boat { z-index: 4; bottom: calc(var(--bottom, 12px) + 126px); width: max-content; }

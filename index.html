@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Alexandra Bridge · Three Freshwater</title>
+    <link rel="icon" href="data:,">
+    <style>
+      body { margin: 0; overflow: hidden; background: #112c32; color: #fff; font: 500 14px system-ui, sans-serif; }
+      canvas { display: block; width: 100%; height: 100dvh; }
+      #status { margin: 40vh auto; max-width: 34ch; text-align: center; }
+      footer { position: fixed; inset: auto 0 max(20px, env(safe-area-inset-bottom)); text-align: center; }
+      div { display: inline-flex; padding: 4px; border-radius: 28px; background: #081d24e6; box-shadow: 0 2px 16px #00161c33; }
+      button { padding: 0 clamp(7px, 2.6vw, 18px); min-height: 44px; border: 0; border-radius: 24px; color: inherit; background: none; font: inherit; cursor: pointer; }
+      button:hover { background: #ffffff21; }
+      button[aria-pressed=true] { background: #ebfff9; color: #0d3033; }
+      button:focus-visible { outline: 2px solid #5edfff; outline-offset: 1px; }
+      .credit { position: fixed; top: 16px; left: 16px; border-radius: 16px; padding: 6px 10px; color: white; background: #081d24d9; font-size: 11px; }
+      .credit:focus-visible { outline: 2px solid #5edfff; }
+      #motion { position: fixed; top: 16px; right: 16px; background: #081d24e6; min-width: 76px; }
+      @media (max-width: 370px) { button { padding: 0 6px; font-size: 12px; } }
+    </style>
+  </head>
+  <body>
+    <p id="status" role="status">Loading Alexandra Bridge…</p>
+    <canvas aria-label="Ottawa River at Alexandra Bridge"></canvas>
+    <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+    <footer hidden>
+      <button id="motion">Pause</button>
+      <div role="group" aria-label="Camera view">
+        <button data-view="surface">Surface</button>
+        <button data-view="waterline" aria-pressed="true">Waterline</button>
+        <button data-view="up">Look up</button>
+        <button data-view="bed">Riverbed</button>
+      </div>
+    </footer>
+    <script type="module" src="/examples/waterline.ts"></script>
+  </body>
+</html>

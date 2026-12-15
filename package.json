@@ -1,0 +1,23 @@
+{
+  "name": "three-freshwater",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build",
+    "test": "node --experimental-transform-types --no-warnings --import ./tests/resolve.mjs --test \"tests/*.test.ts\"",
+    "dev": "vite --host 127.0.0.1",
+    "depths": "node scripts/build-depths.mjs"
+  },
+  "dependencies": {
+    "three": "0.185.1",
+    "three-mesh-bvh": "0.9.17"
+  },
+  "devDependencies": {
+    "@types/three": "0.185.4",
+    "typescript": "5.9.3",
+    "vite": "8.2.4"
+  },
+  "license": "MIT"
+}

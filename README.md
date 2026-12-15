@@ -1,0 +1,116 @@
+<h1 align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="./docs/media/freshwater.jpg">
+    <img src="./docs/media/freshwater.webp" width="100%" alt="Freshwater — Real-time water for Three.js. A speedboat turns across the Ottawa River, leaving a curved trail of foam.">
+  </picture>
+</h1>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#at-the-waterline">Waterline</a> ·
+  <a href="#boat-wakes">Boat wakes</a> ·
+  <a href="#integration">Integration</a> ·
+  <a href="#synthetic-depths">Depths</a> ·
+  <a href="#licence">Licence</a>
+</p>
+
+**three-freshwater** renders freshwater surfaces, boat wakes and underwater scenes in Three.js. It uses TypeScript and GLSL. The waves that bend a bridge’s reflection also lift the bow of a boat. Lower the camera into the river and you can see both sides of the surface as each crest passes the lens.
+
+## Quick start
+
+Use **Node.js 24.2 or later** and a browser with **WebGL 2** and half-float render targets. The example includes its models, textures and depth grids.
+
+```sh
+git clone https://github.com/sandypockets/three-freshwater.git
+cd three-freshwater
+npm ci --ignore-scripts
+npm run dev -- --open
+```
+
+The [example](examples/waterline.ts) opens at Alexandra Bridge in **Waterline** view. Pause, then switch to **Surface** to see the same wave from 60 cm higher. **Look up** and **Riverbed** take you closer to the pier. If your device requests reduced motion, press **Play** to start the waves.
+
+## At the waterline
+
+| Surface | Waterline |
+| :--- | :--- |
+| ![The steel bridge and stone pier reflected in the river](docs/media/surface.jpg) | ![A sloping wave crosses the lens, revealing the submerged base of the pier](docs/media/waterline.jpg) |
+| **Look up** | **Riverbed** |
+| ![The bridge truss bends through ripples around a bright patch of sky](docs/media/up.jpg) | ![Yellow perch beside the pier above river grass and stones](docs/media/bed.jpg) |
+
+All four frames come from the example. Follow the edge of the stone pier in the top row. The [waterline shader](src/city/diveWaterline.ts) combines separate views of the air and water along the moving wave, so the split can tilt and slide across the frame. From below, the [underside shader](src/city/diveUnderside.ts) shows the sky through a bright window surrounded by reflections of the riverbed.
+
+### Follow a wave
+
+The [wave model](src/city/diveWaves.ts) uses the same six long waves in TypeScript and GLSL. To float a camera at the surface, add their vertical displacement to the local water level. Coordinates are in metres, Y points up and time is in seconds.
+
+```ts
+import { diveSites, loadDiveWater, waterHeight, waveStrength } from './src/index';
+
+const [site] = diveSites;
+const water = await loadDiveWater(site.water);
+const [x, z] = site.waterlineAt ?? [site.x, site.z];
+const strength = waveStrength(water, x, z);
+
+function surfaceY(seconds: number) {
+  return water.surface + waterHeight(x, z, seconds, strength);
+}
+```
+
+This samples a fixed point. For a moving camera, recompute `waveStrength` at the new position. It estimates how far the wind can travel over open water. The [boating model](src/city/boatSwell.ts) adds crossing swells in exposed water with `riverHeight`. Neither height function includes a passing boat’s wake.
+
+## Boat wakes
+
+![A speedboat lifts its bow and throws spray against the sunset at Alexandra Bridge](docs/media/wake.jpg)
+
+*Both speedboat shots come from Ottawa World. The standalone example above shows the four diving views.*
+
+Watch the foam in the opening shot. As the driver turns, the outboard redirects the jet. The old trail stays on the river. Each [wake sample](src/city/boatTrail.ts) keeps the heading and bank at the moment it left the hull.
+
+- **Canoe** — Paddle strokes drive the boat. The sound follows each catch and drip.
+- **Speedboat** — The hull meets each wave at a different angle. The load on each side changes the lift, spray and shape of the wake.
+- **Pontoon** — Three tubes sample the swell separately. Spray leaves their rims and strakes, then feeds the foam where it lands.
+
+In the realistic speedboat mode, the [displacement solver](src/city/boatDisplacement.ts) lets crests travel after the driver cuts the throttle. The [foam simulation](src/city/boatFoamFlow.ts) carries surface foam and submerged bubbles with the current and lets them fade at different rates. Wave speeds and losses are visual estimates. The solver omits reflections from shore.
+
+## Integration
+
+Start with the [exports](src/index.ts). The library uses `three@0.185.1` and `three-mesh-bvh@0.9.17`. Supply your own renderer, scene and camera. Serve the included data at `/assets/city/` so the loaders can find the depth grids, models and textures.
+
+| Goal | Start here |
+| :--- | :--- |
+| Render a surface in an existing scene | [`waterMaterial`](src/city/surfaces.ts) and [planar reflections](src/city/diveReflections.ts) |
+| Cross the waterline with your own camera | [`createDiveScene`](examples/waterline.ts) and [`loadDiveWater`](src/city/diveWaters.ts) |
+| Simulate a hull without rendering it | [`Boat`, `BOATS` and `BoatWorld`](src/city/boat.ts) |
+| Render boat waves, spray and foam | [`createBoatWater`](src/city/boatWater.ts) and [`createWake`](src/city/boatWake.ts) |
+| Work with changing water levels | [Canal and ice](src/city/canal.ts) and [the eight Ottawa Locks](src/city/lockage.ts) |
+
+The [boating](src/city/boating.ts) and [diving](src/city/diving.ts) modes expect the host application to supply controls, UI elements and scene callbacks. The standalone example shows how to use the dive renderer directly.
+
+## Synthetic depths
+
+The [depth generator](scripts/build-depths.mjs) uses a [shoreline mask](data/water-masks.json) for each waterway. Distance from the bank sets the slope of the bed. Broad channels and smaller shoals change the depth across open water. The canal has a flatter bed and steeper banks. Boats and divers sample the same grids.
+
+**All depths are fictional. Never use them for navigation or dive planning.**
+
+| Waterway | ID | Grid spacing |
+| --- | --- | --- |
+| Ottawa River | `river` | 4 m |
+| Rideau Canal and Dow’s Lake | `canal` | 2 m |
+| Lac Deschênes | `deschenes` | 6 m |
+
+To change the shape of the bed, edit `bedDepth` and run `npm run depths`. Each row of the mask lists pairs of column indices. A pair includes the first column and stops before the second. Coordinates use metres, with one row per step along positive Z.
+
+Each compressed grid starts with five little-endian 32-bit signed integers giving the X and Z origin, width, height and cell size. The remaining samples are little-endian unsigned 16-bit depths in centimetres, in row order. Zero marks dry land. [DiveWater](src/city/diveWaters.ts) interpolates between samples.
+
+## Development
+
+```sh
+npm test
+npm run build
+```
+
+The [tests](tests) cover boat motion, surface geometry, reflections, wakes, grid reproducibility and all five dive sites. The build typechecks the library and the example, then writes ES modules, CSS, assets and notices to `dist/`. Use `npm run dev` for the interactive example.
+
+## Licence
+
+Freshwater’s original code and documentation use the [MIT licence](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) cover the map data, artwork and dependencies. Water outlines include data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
