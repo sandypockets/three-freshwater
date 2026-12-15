@@ -6,6 +6,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
+    "build:demo": "npm run typecheck && vite build --mode demo",
+    "preview:demo": "vite preview --mode demo --host 127.0.0.1",
     "test": "node --experimental-transform-types --no-warnings --import ./tests/resolve.mjs --test \"tests/*.test.ts\"",
     "dev": "vite --host 127.0.0.1",
     "depths": "node scripts/build-depths.mjs"

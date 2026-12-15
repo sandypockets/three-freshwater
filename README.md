@@ -27,7 +27,15 @@ npm ci --ignore-scripts
 npm run dev -- --open
 ```
 
-The [example](examples/waterline.ts) opens at Alexandra Bridge in **Waterline** view. Pause, then switch to **Surface** to see the same wave from 60 cm higher. **Look up** and **Riverbed** take you closer to the pier. If your device requests reduced motion, press **Play** to start the waves.
+The [Waterline explorer](examples/waterline.ts) opens at Alexandra Bridge. Drag to look around, or focus the scene and use the arrow keys. Move the depth slider to dive. **Reset camera** or **Home** returns to the waterline.
+
+Pause, then switch to **Surface** to see the same wave from 60 cm higher. **Look up** and **Riverbed** take you closer to the pier. Reduced motion starts the scene paused. If WebGL is unavailable, the four views show still images.
+
+### Host the demo
+
+Run `npm run build:demo` and `npm run preview:demo` to check the static site locally. Serve `dist-demo/` at the root of a domain or subdomain. The separate `npm run build` command still builds the library in `dist/`.
+
+For Vercel, import the repository root with Node.js 24.x. [vercel.json](vercel.json) sets the install command, build command and output directory. No environment variables or backend are required. To use a subdomain, add it under **Settings → Domains** and follow the [DNS instructions](https://vercel.com/docs/domains/working-with-domains/add-a-domain) for that project.
 
 ## At the waterline
 
@@ -79,7 +87,7 @@ Import from [`src/index.ts`](src/index.ts). The library uses `three@0.185.1` and
 | Goal | Start here |
 | :--- | :--- |
 | Render a surface in an existing scene | [`waterMaterial`](src/water/surfaces.ts) and [planar reflections](src/reflections/diveReflections.ts) |
-| Cross the waterline with your own camera | [`createDiveScene`](examples/waterline.ts) and [`loadDiveWater`](src/water/diveWaters.ts) |
+| Cross the waterline with your own camera | [`createDiveScene`](examples/river.ts) and [`loadDiveWater`](src/water/diveWaters.ts) |
 | Simulate a hull without rendering it | [`Boat`, `BOATS` and `BoatWorld`](src/boating/boat.ts) |
 | Render boat waves, spray and foam | [`createBoatWater`](src/water/boatWater.ts) and [`createWake`](src/wakes/boatWake.ts) |
 | Work with changing water levels | [Canal and ice](src/environment/canal.ts) and [the eight Ottawa Locks](src/environment/lockage.ts) |

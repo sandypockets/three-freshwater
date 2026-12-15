@@ -12,6 +12,10 @@ export type Mineral = 'rock' | 'limestone' | 'concrete' | 'sandstone' | 'wetConc
 const materials = new WeakMap<THREE.Material, WeakMap<BridgeWater, Map<Mineral, THREE.Material>>>();
 const surfaces = new Map<Mineral, ReturnType<typeof loadPhotoSurface>>();
 
+export function bridgeSurfacesReady() {
+  return Promise.allSettled(surfaces.values());
+}
+
 export function bridgeMineral(base: THREE.Material, finish: Mineral, water: BridgeWater) {
   if (!(base instanceof THREE.MeshStandardMaterial)) return base;
   let byWater = materials.get(base);
