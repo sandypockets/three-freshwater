@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => ({
     apply: 'build',
     generateBundle() {
       const files = ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'data/water-masks.json'];
-      if (mode === 'demo') files.push('docs/media/waterline-preview.gif', 'docs/media/waterline-preview.jpg');
+      if (mode === 'demo') files.push('docs/media/bridge-from-below.gif');
       for (const fileName of files) {
         const source = readFileSync(new URL(fileName, import.meta.url));
         this.emitFile({ type: 'asset', fileName, source });
