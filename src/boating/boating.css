@@ -1,0 +1,24 @@
+.freshwater-boat { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(6, auto); column-gap: 22px; align-items: end; padding: 10px 20px 8px; border-radius: 14px; background: rgba(16, 21, 27, .6); --panel-blur: 6px; backdrop-filter: blur(var(--panel-blur)); font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
+.freshwater-boat[hidden] { display: none; }
+.freshwater-boat div { display: flex; align-items: baseline; gap: 5px; }
+.freshwater-boat b { font-size: 30px; font-weight: 650; line-height: 1; min-width: 2.4ch; text-align: right; }
+.freshwater-boat div:nth-child(-n+2) b { font-size: 42px; }
+.freshwater-boat span { font-size: 12px; opacity: .7; }
+.freshwater-boat small { grid-column: 1 / -1; font-size: 11px; opacity: .75; margin-top: 5px; text-align: center; }
+.freshwater-boat.is-seated { bottom: auto; top: 16px; column-gap: 16px; padding: 7px 16px 6px; }
+.freshwater-boat.is-seated b, .freshwater-boat.is-seated div:nth-child(-n+2) b { font-size: 22px; }
+@media (max-width: 720px) { .freshwater-boat { grid-template-columns: repeat(3, auto); column-gap: 14px; row-gap: 4px; } .freshwater-boat b, .freshwater-boat div:nth-child(-n+2) b { font-size: 24px; } }
+.freshwater-boat.is-shallow { background: rgba(122, 78, 12, .74); }
+.freshwater-boat small { white-space: normal; max-width: 62ch; justify-self: center; }
+@media (max-width: 520px) {
+  .freshwater-boat, .freshwater-boat.is-seated { left: 150px; right: 10px; bottom: 12px; top: auto; transform: none; grid-template-columns: 1fr 1fr; gap: 5px 9px; padding: 9px 11px; }
+  .freshwater-boat div { flex-wrap: wrap; gap: 1px 4px; }
+  .freshwater-boat div:nth-child(2), .freshwater-boat div:nth-child(6) { display: none; }
+  .freshwater-boat b, .freshwater-boat div:nth-child(n) b { font-size: 20px; min-width: 0; }
+  .freshwater-boat span { font-size: 10px; white-space: normal; }
+  .freshwater-boat small { margin: 0; font-size: 10px; line-height: 1.25; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .is-boating .freshwater-boat { top: auto; bottom: 8px; left: auto; right: 10px; transform: none; column-gap: 10px; padding: 6px 12px; }
+  .is-boating .freshwater-boat div:nth-child(n) b { font-size: 22px; }
+}

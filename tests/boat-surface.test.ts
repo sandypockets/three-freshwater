@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createSurfaceGrid, gridCentre } from '../src/city/boatSurfaceGrid.ts';
+import { createSurfaceGrid, gridCentre } from '../src/water/boatSurfaceGrid.ts';
 
 const grid = createSurfaceGrid();
 const vertices = grid.getAttribute('position');

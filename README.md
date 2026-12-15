@@ -37,11 +37,11 @@ The [example](examples/waterline.ts) opens at Alexandra Bridge in **Waterline** 
 | **Look up** | **Riverbed** |
 | ![The bridge truss bends through ripples around a bright patch of sky](docs/media/up.jpg) | ![Yellow perch beside the pier above river grass and stones](docs/media/bed.jpg) |
 
-All four frames come from the example. Follow the edge of the stone pier in the top row. The [waterline shader](src/city/diveWaterline.ts) combines separate views of the air and water along the moving wave, so the split can tilt and slide across the frame. From below, the [underside shader](src/city/diveUnderside.ts) shows the sky through a bright window surrounded by reflections of the riverbed.
+All four frames come from the example. Follow the edge of the stone pier in the top row. The [waterline shader](src/water/diveWaterline.ts) combines separate views of the air and water along the moving wave, so the split can tilt and slide across the frame. From below, the [underside shader](src/water/diveUnderside.ts) shows the sky through a bright window surrounded by reflections of the riverbed.
 
 ### Follow a wave
 
-The [wave model](src/city/diveWaves.ts) uses the same six long waves in TypeScript and GLSL. To float a camera at the surface, add their vertical displacement to the local water level. Coordinates are in metres, Y points up and time is in seconds.
+The [wave model](src/waves/diveWaves.ts) uses the same six long waves in TypeScript and GLSL. To float a camera at the surface, add their vertical displacement to the local water level. Coordinates are in metres, Y points up and time is in seconds.
 
 ```ts
 import { diveSites, loadDiveWater, waterHeight, waveStrength } from './src/index';
@@ -56,7 +56,7 @@ function surfaceY(seconds: number) {
 }
 ```
 
-This samples a fixed point. For a moving camera, recompute `waveStrength` at the new position. It estimates how far the wind can travel over open water. The [boating model](src/city/boatSwell.ts) adds crossing swells in exposed water with `riverHeight`. Neither height function includes a passing boat’s wake.
+This samples a fixed point. For a moving camera, recompute `waveStrength` at the new position. It estimates how far the wind can travel over open water. The [boating model](src/waves/boatSwell.ts) adds crossing swells in exposed water with `riverHeight`. Neither height function includes a passing boat’s wake.
 
 ## Boat wakes
 
@@ -64,27 +64,29 @@ This samples a fixed point. For a moving camera, recompute `waveStrength` at the
 
 *Both speedboat shots come from Ottawa World. The standalone example above shows the four diving views.*
 
-Watch the foam in the opening shot. As the driver turns, the outboard redirects the jet. The old trail stays on the river. Each [wake sample](src/city/boatTrail.ts) keeps the heading and bank at the moment it left the hull.
+Watch the foam in the opening shot. As the driver turns, the outboard redirects the jet. The old trail stays on the river. Each [wake sample](src/wakes/boatTrail.ts) keeps the heading and bank at the moment it left the hull.
 
 - **Canoe** — Paddle strokes drive the boat. The sound follows each catch and drip.
 - **Speedboat** — The hull meets each wave at a different angle. The load on each side changes the lift, spray and shape of the wake.
 - **Pontoon** — Three tubes sample the swell separately. Spray leaves their rims and strakes, then feeds the foam where it lands.
 
-In the realistic speedboat mode, the [displacement solver](src/city/boatDisplacement.ts) lets crests travel after the driver cuts the throttle. The [foam simulation](src/city/boatFoamFlow.ts) carries surface foam and submerged bubbles with the current and lets them fade at different rates. Wave speeds and losses are visual estimates. The solver omits reflections from shore.
+In the realistic speedboat mode, the [displacement solver](src/wakes/boatDisplacement.ts) lets crests travel after the driver cuts the throttle. The [foam simulation](src/wakes/boatFoamFlow.ts) carries surface foam and submerged bubbles with the current and lets them fade at different rates. Wave speeds and losses are visual estimates. The solver omits reflections from shore.
 
 ## Integration
 
-Start with the [exports](src/index.ts). The library uses `three@0.185.1` and `three-mesh-bvh@0.9.17`. Supply your own renderer, scene and camera. Serve the included data at `/assets/city/` so the loaders can find the depth grids, models and textures.
+Import from [`src/index.ts`](src/index.ts). The library uses `three@0.185.1` and `three-mesh-bvh@0.9.17`. Supply your own renderer, scene and camera. Serve [the bundled assets](public/assets/freshwater) at `/assets/freshwater/`. The [asset root](src/shared/assetRoot.ts) sets this path for all model, texture and depth loaders.
 
 | Goal | Start here |
 | :--- | :--- |
-| Render a surface in an existing scene | [`waterMaterial`](src/city/surfaces.ts) and [planar reflections](src/city/diveReflections.ts) |
-| Cross the waterline with your own camera | [`createDiveScene`](examples/waterline.ts) and [`loadDiveWater`](src/city/diveWaters.ts) |
-| Simulate a hull without rendering it | [`Boat`, `BOATS` and `BoatWorld`](src/city/boat.ts) |
-| Render boat waves, spray and foam | [`createBoatWater`](src/city/boatWater.ts) and [`createWake`](src/city/boatWake.ts) |
-| Work with changing water levels | [Canal and ice](src/city/canal.ts) and [the eight Ottawa Locks](src/city/lockage.ts) |
+| Render a surface in an existing scene | [`waterMaterial`](src/water/surfaces.ts) and [planar reflections](src/reflections/diveReflections.ts) |
+| Cross the waterline with your own camera | [`createDiveScene`](examples/waterline.ts) and [`loadDiveWater`](src/water/diveWaters.ts) |
+| Simulate a hull without rendering it | [`Boat`, `BOATS` and `BoatWorld`](src/boating/boat.ts) |
+| Render boat waves, spray and foam | [`createBoatWater`](src/water/boatWater.ts) and [`createWake`](src/wakes/boatWake.ts) |
+| Work with changing water levels | [Canal and ice](src/environment/canal.ts) and [the eight Ottawa Locks](src/environment/lockage.ts) |
 
-The [boating](src/city/boating.ts) and [diving](src/city/diving.ts) modes expect the host application to supply controls, UI elements and scene callbacks. The standalone example shows how to use the dive renderer directly.
+The [boating](src/boating/boating.ts) and [diving](src/underwater/diving.ts) modes expect the host application to supply controls, UI elements and scene callbacks. The standalone example uses the dive renderer directly.
+
+For `createDiving`, insert `diveRows` and a button with class `freshwater-dive-button` into the host container. Use `freshwater-root` on the container and `freshwater-canvas` on its canvas for the dive styles.
 
 ## Synthetic depths
 
@@ -100,9 +102,23 @@ The [depth generator](scripts/build-depths.mjs) uses a [shoreline mask](data/wat
 
 To change the shape of the bed, edit `bedDepth` and run `npm run depths`. Each row of the mask lists pairs of column indices. A pair includes the first column and stops before the second. Coordinates use metres, with one row per step along positive Z.
 
-Each compressed grid starts with five little-endian 32-bit signed integers giving the X and Z origin, width, height and cell size. The remaining samples are little-endian unsigned 16-bit depths in centimetres, in row order. Zero marks dry land. [DiveWater](src/city/diveWaters.ts) interpolates between samples.
+Each compressed grid starts with five little-endian 32-bit signed integers giving the X and Z origin, width, height and cell size. The remaining samples are little-endian unsigned 16-bit depths in centimetres, in row order. Zero marks dry land. [DiveWater](src/water/diveWaters.ts) interpolates between samples.
 
 ## Development
+
+The [source tree](src) groups related modules by feature.
+
+| Directory | Contents |
+| :--- | :--- |
+| [water](src/water) | Surface meshes, materials, waterline, underside and depth sampling |
+| [waves](src/waves) | Wave spectrum, surface height and boat swell |
+| [reflections](src/reflections) | Planar reflections, cube probes and shadows |
+| [underwater](src/underwater) | Dive scene, optics, fish, vegetation and instruments |
+| [boating](src/boating) | Hull physics, boat models, crew, cameras and controls |
+| [wakes](src/wakes) | Displacement, ripples, foam, spray and propeller wash |
+| [environment](src/environment) | Bridges, piers, locks, ice and materials |
+| [audio](src/audio) | Boat, engine and dive sounds |
+| [shared](src/shared) | Asset loading, coordinates, mesh helpers and touch input |
 
 ```sh
 npm test

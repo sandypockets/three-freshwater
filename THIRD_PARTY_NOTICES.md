@@ -1,6 +1,6 @@
 # Third-party notices
 
-The [MIT licence](LICENSE) covers Freshwater’s original code and documentation. The following terms apply to the included data, artwork and dependencies. Keep the relevant notices with any redistributed copies. Asset paths below are relative to `assets/city/` in the build and `public/assets/city/` in the source tree.
+The [MIT licence](LICENSE) covers Freshwater’s original code and documentation. The following terms apply to the included data, artwork and dependencies. Keep the relevant notices with any redistributed copies. Asset paths below are relative to `assets/freshwater/` in the build and `public/assets/freshwater/` in the source tree.
 
 ## Waterways and structures
 

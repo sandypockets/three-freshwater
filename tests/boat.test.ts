@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Boat, BOATS, type BoatWorld } from '../src/city/boat.ts';
+import { Boat, BOATS, type BoatWorld } from '../src/boating/boat.ts';
 
 const flat: BoatWorld = { surface: () => 0, bed: () => -8, swell: () => 0, cast: () => null };
 

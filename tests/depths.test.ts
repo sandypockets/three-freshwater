@@ -3,14 +3,14 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { buildGrid } from '../scripts/build-depths.mjs';
-import { DiveWater, diveSites } from '../src/city/diveWaters.ts';
+import { DiveWater, diveSites } from '../src/water/diveWaters.ts';
 
 const masks = new URL('../data/water-masks.json', import.meta.url);
 const { regions } = JSON.parse(readFileSync(masks, 'utf8'));
 
 for (const region of regions) {
   test(`${region.name} has a reproducible bed and usable dive sites`, () => {
-    const file = new URL(`../public/assets/city/dive-${region.name}.bin.gz`, import.meta.url);
+    const file = new URL(`../public/assets/freshwater/dive-${region.name}.bin.gz`, import.meta.url);
     const bytes = gunzipSync(readFileSync(file));
     const generated = buildGrid(region);
     assert.ok(generated.equals(bytes), 'Regenerate the grids with npm run depths');

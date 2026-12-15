@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createRiverReflection, riverUniforms, stableWaterShadows } from '../src/city/boatReflection.ts';
+import { createRiverReflection, riverUniforms, stableWaterShadows } from '../src/reflections/boatReflection.ts';
 
 const shadowChunk = THREE.ShaderChunk.shadowmap_pars_fragment;
 const wetShadows = stableWaterShadows('#include <shadowmap_pars_fragment>');

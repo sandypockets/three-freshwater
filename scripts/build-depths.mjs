@@ -59,7 +59,7 @@ if (import.meta.main) {
   const { regions } = JSON.parse(await readFile(masks, 'utf8'));
   for (const region of regions) {
     const { name, width, height, cell } = region;
-    const path = new URL(`../public/assets/city/dive-${name}.bin.gz`, import.meta.url);
+    const path = new URL(`../public/assets/freshwater/dive-${name}.bin.gz`, import.meta.url);
     await writeFile(path, gzipSync(buildGrid(region), { level: 9 }));
     console.log(`${name} · ${width} × ${height} · ${cell} m cells`);
   }

@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { Boat, BOATS } from '../src/city/boat.ts';
-import type { BoatModel } from '../src/city/boatModel.ts';
-import { chineLoad, flightTime } from '../src/city/boatEncounter.ts';
-import { riverHeight } from '../src/city/boatSwell.ts';
-import { waterHeight } from '../src/city/diveWaves.ts';
-import { createWake } from '../src/city/boatWake.ts';
-import { wetLineUniforms } from '../src/city/runaboutWetLine.ts';
-import { cockpitUniforms } from '../src/city/runaboutInterior.ts';
-import { hullCut } from '../src/city/surfaces.ts';
+import { Boat, BOATS } from '../src/boating/boat.ts';
+import type { BoatModel } from '../src/boating/boatModel.ts';
+import { chineLoad, flightTime } from '../src/boating/boatEncounter.ts';
+import { riverHeight } from '../src/waves/boatSwell.ts';
+import { waterHeight } from '../src/waves/diveWaves.ts';
+import { createWake } from '../src/wakes/boatWake.ts';
+import { wetLineUniforms } from '../src/boating/runaboutWetLine.ts';
+import { cockpitUniforms } from '../src/boating/runaboutInterior.ts';
+import { hullCut } from '../src/water/surfaces.ts';
 
 const lift = 2.4;
 const flatFlight = flightTime(0,0,0,4,lift,-2,1,0,()=>0);
@@ -39,7 +39,7 @@ const sheet = scene.getObjectByName('boat-chine-sheet') as THREE.Mesh;
 
 for (const spec of BOATS) {
   const boat = new Boat(spec), dt = 1 / 60;
-  const meta = JSON.parse(readFileSync(new URL(`../public/assets/city/boats/${spec.id}.json`, import.meta.url), 'utf8'));
+  const meta = JSON.parse(readFileSync(new URL(`../public/assets/freshwater/boats/${spec.id}.json`, import.meta.url), 'utf8'));
   const model = { meta, authored: true, outline: [] } as unknown as BoatModel;
   const tick = (wet = true, chamber?: (x: number, z: number) => number) => wake.update(boat, model, dt, light, 800, wet, chamber);
   boat.place(200, 300, 0, 0);

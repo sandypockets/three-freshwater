@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { createDiveScene, diveSites, loadDiveWater, waterHeight, waveStrength } from '../src/index';
-import { bridgeFinish } from '../src/city/bridgeFinish';
+import { bridgeFinish } from '../src/environment/bridgeFinish';
 
 const status = document.querySelector<HTMLElement>('#status')!;
 

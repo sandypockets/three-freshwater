@@ -1,36 +1,36 @@
-import type { DryBridges } from './city/diveStructures';
-import './city/city.css';
-import './city/touchControls.css';
+import type { DryBridges } from './environment/diveStructures';
+import './boating/boating.css';
+import './shared/touchControls.css';
 
-export { waterMaterial, shared, patchMask, patchHole, patchHullWater, canalIce, lamplightMaterial, lampPass } from './city/surfaces';
-export { loadWaves, waterHeight, waveStrength, waveUniforms, wavesGLSL } from './city/diveWaves';
-export { riverHeight, boatWaves } from './city/boatSwell';
-export { createPlanarReflection } from './city/diveReflections';
-export { createRiverReflection } from './city/boatReflection';
-export { createWaterline } from './city/diveWaterline';
-export { createDiving, diveRows } from './city/diving';
-export { DiveWater, diveSites, loadDiveWater } from './city/diveWaters';
-export { diveLight, wetMaterial, waterVolume } from './city/diveMaterials';
-export { createBoatWater } from './city/boatWater';
-export { boatGeometry, waterGrid } from './city/boatGeometry';
-export { createWake } from './city/boatWake';
-export { createBoatWaveField } from './city/boatWaveField';
-export { createHullDisplacement } from './city/boatDisplacement';
-export { createBoatDisturbance } from './city/boatDisturbance';
-export { createFoamFlow } from './city/boatFoamFlow';
-export { GameKeys } from './city/touchControls';
-export { createBoating, type BoatingHost } from './city/boating';
-export { Boat, BOATS, type BoatInput, type BoatSpec, type BoatWorld } from './city/boat';
-export { boatSamples, createBoatSound } from './city/boatSound';
-export { createDiveSound } from './city/diveSound';
-export { indexWater } from './city/sceneIndex';
-export { mappedWaterLevel, settle, loadIce } from './city/canal';
-export { createLocks } from './city/lockage';
+export { waterMaterial, shared, patchMask, patchHole, patchHullWater, canalIce, lamplightMaterial, lampPass } from './water/surfaces';
+export { loadWaves, waterHeight, waveStrength, waveUniforms, wavesGLSL } from './waves/diveWaves';
+export { riverHeight, boatWaves } from './waves/boatSwell';
+export { createPlanarReflection } from './reflections/diveReflections';
+export { createRiverReflection } from './reflections/boatReflection';
+export { createWaterline } from './water/diveWaterline';
+export { createDiving, diveRows } from './underwater/diving';
+export { DiveWater, diveSites, loadDiveWater } from './water/diveWaters';
+export { diveLight, wetMaterial, waterVolume } from './underwater/diveMaterials';
+export { createBoatWater } from './water/boatWater';
+export { boatGeometry, waterGrid } from './water/boatGeometry';
+export { createWake } from './wakes/boatWake';
+export { createBoatWaveField } from './wakes/boatWaveField';
+export { createHullDisplacement } from './wakes/boatDisplacement';
+export { createBoatDisturbance } from './wakes/boatDisturbance';
+export { createFoamFlow } from './wakes/boatFoamFlow';
+export { GameKeys } from './shared/touchControls';
+export { createBoating, type BoatingHost } from './boating/boating';
+export { Boat, BOATS, type BoatInput, type BoatSpec, type BoatWorld } from './boating/boat';
+export { boatSamples, createBoatSound } from './audio/boatSound';
+export { createDiveSound } from './audio/diveSound';
+export { indexWater } from './water/sceneIndex';
+export { mappedWaterLevel, settle, loadIce } from './environment/canal';
+export { createLocks } from './environment/lockage';
 
 export async function createDiveScene(bridges: DryBridges) {
-  const scene = await import('./city/diveScene');
+  const scene = await import('./underwater/diveScene');
   return scene.createDiveScene(bridges);
 }
 
-export { writeWater } from './city/terrain';
-export { MeshBuilder } from './city/generate';
+export { writeWater } from './water/terrain';
+export { MeshBuilder } from './shared/generate';
