@@ -25,6 +25,7 @@
   bottom: calc(100% - 1px);
   width: calc(100% + var(--period));
   height: var(--wave-height);
+  clip-path: inset(6% 0 0);
   background: url('./wave.svg') 0 bottom / var(--period) 100% repeat-x;
 }
 .swell {
