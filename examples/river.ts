@@ -4,10 +4,10 @@ import { createDiveScene } from '../src/underwater/diveScene';
 import { diveSites, loadDiveWater } from '../src/water/diveWaters';
 import { bindLook, createCameraPath } from './camera';
 import { bridgeFinish } from '../src/environment/bridgeFinish';
-import { bridgeSurfacesReady } from '../src/environment/bridgeMineral';
+import { bridgeSurfacesReady, loadBridgeSurface } from '../src/environment/bridgeMineral';
+import { loadPhoto } from '../src/environment/photoTextures';
 
 export async function createRiver(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, redraw: () => void) {
-  THREE.DefaultLoadingManager.onLoad = redraw;
   const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true });
   const camera = new THREE.PerspectiveCamera(63, 1, 0.055, 7500);
   const scene = new THREE.Scene();
@@ -24,6 +24,8 @@ export async function createRiver(canvas: HTMLCanvasElement, context: WebGL2Rend
   const [site] = diveSites;
   const stone = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const [x, z] = site.waterlineAt ?? [site.x, site.z];
+  void loadBridgeSurface('limestone');
+  void loadBridgeSurface('rock');
   const loadingWater = loadDiveWater(site.water);
   const [water, dive] = await Promise.all([
     loadingWater,
@@ -32,16 +34,14 @@ export async function createRiver(canvas: HTMLCanvasElement, context: WebGL2Rend
       material: (slot, id, levels) => bridgeFinish(stone, slot, id, levels),
       fragments: new Map(),
       revision: () => 0,
-    }, { water: loadingWater, x, z }),
+    }, { water: loadingWater, x, z }, loadPhoto),
   ]);
 
   const place = createCameraPath(water, camera);
   dive.place(water, x, z);
-  await new Promise(resolve => setTimeout(resolve, 0));
-  void bridgeSurfacesReady().then(() => {
-    redraw();
-    return dive.prepareUnderwater(renderer, camera);
-  });
+  dive.showAir(scene);
+  await bridgeSurfacesReady();
+  await dive.prepareUnderwater(renderer, camera);
   return {
     look: bindLook(canvas, redraw),
     reset: dive.resetWaterline,

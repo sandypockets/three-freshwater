@@ -157,10 +157,11 @@ export function waterVolume() {
   return mesh;
 }
 
-export function bedTextures() {
-  const loader = new THREE.TextureLoader();
+export type DiveTextureLoader = (url: string) => THREE.Texture;
+
+export function bedTextures(load: DiveTextureLoader) {
   const texture = (file: string, colour = false) => {
-    const t = loader.load(`${assetRoot}/textures/${file}.jpg`);
+    const t = load(`${assetRoot}/textures/${file}.jpg`);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 4;
     if (colour) t.colorSpace = THREE.SRGBColorSpace;

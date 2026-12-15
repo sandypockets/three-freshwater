@@ -6,6 +6,7 @@ const tide = document.querySelector<HTMLElement>('#tide')!;
 const percent = document.querySelector<HTMLElement>('#percent')!;
 const canvas = document.querySelector('canvas')!;
 const poster = document.querySelector<HTMLImageElement>('#poster')!;
+const views = document.querySelector<HTMLElement>('.views')!;
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-view]')];
 const actions = document.querySelector<HTMLElement>('.actions')!;
 const depth = document.querySelector<HTMLElement>('.depth')!;
@@ -13,6 +14,15 @@ const level = document.querySelector<HTMLInputElement>('#level')!;
 const motion = document.querySelector<HTMLButtonElement>('#motion')!;
 let failed = false;
 let selectView: ((snap: boolean) => void) | undefined;
+
+function revealPreviews(textOnly: boolean) {
+  views.classList.toggle('text-only', textOnly);
+  views.inert = false;
+}
+
+function afterPaint() {
+  return new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+}
 
 function showProgress(value: number, stage: string) {
   if (failed || progress.ariaValueNow === String(value)) return;
@@ -23,6 +33,7 @@ function showProgress(value: number, stage: string) {
 }
 
 function finishLoading(message: string) {
+  if (views.inert) revealPreviews(true);
   progress.hidden = true;
   percent.hidden = true;
   statusText.textContent = message;
@@ -54,12 +65,17 @@ function showStills() {
 }
 
 async function start() {
+  const previews = buttons.map(button => button.querySelector('img')!.decode());
+  void Promise.all([poster.decode(), ...previews]).then(() => revealPreviews(false), () => revealPreviews(true));
+  showProgress(2, 'Loading the river…');
+  await afterPaint();
   const gl = canvas.getContext('webgl2', { antialias: true });
   if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) {
     showStills();
     return;
   }
   canvas.addEventListener('webglcontextlost', showStills);
+  showProgress(4, 'Loading the river…');
   const { createRiver } = await import('./river');
   if (failed) return;
   let scheduled = false;
@@ -77,7 +93,7 @@ async function start() {
   const river = await createRiver(canvas, gl, redraw).finally(stopTracking);
   if (failed) return;
   showProgress(96, 'Rendering the first view…');
-  await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+  await afterPaint();
   if (failed) return;
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let time = 6;
@@ -133,7 +149,7 @@ async function start() {
   resize();
   ready = true;
   frame(previous);
-  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  await afterPaint();
   if (failed) return;
   showProgress(100, 'View ready');
   await Promise.allSettled(tide.getAnimations().map(animation => animation.finished));

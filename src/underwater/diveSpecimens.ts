@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { assetRoot } from '../shared/assetRoot';
-import { wetMaterial } from './diveMaterials';
+import { wetMaterial, type DiveTextureLoader } from './diveMaterials';
 
 import type { Species } from './diveSpecies';
 
@@ -63,7 +63,11 @@ const plates: Record<Species, { crop: number[]; width: number; sections: number[
   },
 };
 
-export function specimen(kind: Species) {
+export function fishSpecimens(load: DiveTextureLoader) {
+  return { perch: specimen('perch', load), shiner: specimen('shiner', load), pike: specimen('pike', load) };
+}
+
+function specimen(kind: Species, load: DiveTextureLoader) {
   const {
       crop: [left, top, right, bottom],
       sections,
@@ -109,7 +113,7 @@ export function specimen(kind: Species) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(indices);
   g.computeVertexNormals();
-  const texture = new THREE.TextureLoader().load(`${assetRoot}/underwater/${kind}.webp`);
+  const texture = load(`${assetRoot}/underwater/${kind}.webp`);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   const material = wetMaterial(

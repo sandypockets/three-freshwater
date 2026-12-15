@@ -1,7 +1,7 @@
 import type { AddDiveInstances } from './diveInstances';
 import * as THREE from 'three';
 import { diveSites, type DiveWater } from '../water/diveWaters';
-import { specimen } from './diveSpecimens';
+import type { fishSpecimens } from './diveSpecimens';
 import type { Species } from './diveSpecies';
 
 interface Animal {
@@ -32,9 +32,13 @@ const random = (n: number) => THREE.MathUtils.euclideanModulo(Math.sin(n * 78.23
 const pace = { perch: 0.27, shiner: 0.42, pike: 0.115 };
 const capacities = { perch: 55, shiner: 100, pike: 6 };
 
-export function createFish(addInstances: AddDiveInstances, blocked: (p: THREE.Vector3, d: THREE.Vector3, n: number) => boolean) {
+export function createFish(
+  addInstances: AddDiveInstances,
+  blocked: (p: THREE.Vector3, d: THREE.Vector3, n: number) => boolean,
+  specimens: ReturnType<typeof fishSpecimens>,
+) {
   const makeMesh = (kind: Species) => {
-    const { g, material } = specimen(kind),
+    const { g, material } = specimens[kind],
       mesh = new THREE.InstancedMesh(g, material, capacities[kind]);
     mesh.count = 0;
     mesh.castShadow = mesh.receiveShadow = true;

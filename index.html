@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <meta name="color-scheme" content="dark">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title>three-freshwater · Open-source water for Three.js</title>
     <meta name="description" content="Try the interactive demo, then get the code on GitHub to add real-time waves, reflections, and underwater views to your own scenes.">
@@ -21,8 +22,8 @@
   <body>
     <main>
       <canvas tabindex="0" aria-label="Ottawa River at Alexandra Bridge. Drag or use arrow keys to look around. Press Home to reset." hidden></canvas>
-      <img id="poster" src="/docs/media/waterline.jpg" fetchpriority="high" alt="A wave crosses the view of Alexandra Bridge">
-      <div id="progress" role="progressbar" aria-label="Loading the 3D view" aria-valuenow="0">
+      <img id="poster" src="/docs/media/waterline.jpg" fetchpriority="high" decoding="async" alt="A wave crosses the view of Alexandra Bridge">
+      <div id="progress" role="progressbar" aria-label="Loading the 3D view">
         <div id="tide">
           <div class="swell"></div>
           <div class="crest"></div>
@@ -55,10 +56,10 @@
       </div>
       <section aria-label="Camera controls">
         <div class="feedback">
-          <span id="percent" aria-hidden="true">0</span>
-          <p id="status" role="status">Starting 3D view…</p>
+          <span id="percent" aria-hidden="true"></span>
+          <p id="status" role="status">Loading the river…</p>
         </div>
-        <div class="views glass" role="group" aria-label="Camera view">
+        <div class="views glass" role="group" aria-label="Camera view" inert>
           <button data-view="surface" aria-pressed="false"><img alt="" src="/docs/media/surface.jpg">Surface</button>
           <button data-view="waterline" aria-pressed="true"><img alt="" src="/docs/media/waterline.jpg">Waterline</button>
           <button data-view="up" aria-pressed="false"><img alt="" src="/docs/media/up.jpg">Look up</button>

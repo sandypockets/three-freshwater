@@ -13,7 +13,7 @@ let manifest: Promise<Manifest> | undefined;
 const photos = new Map<string, Promise<HTMLImageElement>>();
 const maps = new Map<string, Promise<THREE.Texture>>();
 
-function image(url: string) {
+export function loadPhoto(url: string) {
   if (!photos.has(url)) photos.set(url, loadImage(url).catch(error => {
     photos.delete(url);
     throw error;
@@ -32,7 +32,7 @@ function prepare(texture: THREE.Texture, size: [number, number], anisotropy: num
 
 async function detail(name: string, kind: 'nor' | 'rough', size: [number, number], anisotropy: number) {
   const url = `${DIRECTORY}/${name}_${kind}.jpg`, key = url + '/' + anisotropy;
-  if (!maps.has(key)) maps.set(key, image(url).then(source =>
+  if (!maps.has(key)) maps.set(key, loadPhoto(url).then(source =>
     prepare(new THREE.Texture(source), size, anisotropy, false)).catch(error => {
       maps.delete(key);
       throw error;
@@ -49,7 +49,7 @@ export async function loadPhotoSurface(name: string, tint: string, anisotropy: n
   const entry = (await manifest).sets[name];
   if (!entry) throw new Error(`No photographed set named ${name}.`);
   const [diffuse, normalMap, roughnessMap] = await Promise.all([
-    image(`${DIRECTORY}/${name}_diff.jpg`),
+    loadPhoto(`${DIRECTORY}/${name}_diff.jpg`),
     detail(name, 'nor', entry.size, anisotropy),
     detail(name, 'rough', entry.size, anisotropy),
   ]);

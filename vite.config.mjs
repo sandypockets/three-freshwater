@@ -30,26 +30,42 @@ function demoBundle() {
   return { root: `assets/freshwater/${hash.digest('hex').slice(0, 16)}`, assets };
 }
 
-function packedSizes(demo) {
+function downloadSizes(demo) {
   const sizes = {};
   const files = demo?.assets ?? assetPaths().map(path => ({ path }));
   for (const { path, source } of files) {
-    if (!path.endsWith('.gz')) continue;
+    const archive = path.endsWith('.gz');
+    if (!archive && !path.endsWith('.webp') && !/^textures\/(limestone|rock|riverbed)_/.test(path)) continue;
     const file = source ?? readFileSync(`${assetDirectory}/${path}`);
-    sizes[path] = { packed: file.length, unpacked: file.readUInt32LE(file.length - 4) };
+    sizes[path] = { packed: file.length, unpacked: archive ? file.readUInt32LE(file.length - 4) : file.length };
   }
   return sizes;
+}
+
+function prepareExplorer(html, { bundle }) {
+  const river = Object.values(bundle).find(file => file.type === 'chunk' && file.facadeModuleId?.endsWith('/examples/river.ts'));
+  const page = html.replace(/<link rel="stylesheet"[^>]*href="\/([^"]+)"[^>]*>/g, (link, path) => {
+    const style = bundle[path];
+    return style?.type === 'asset' ? `<style>${style.source}</style>` : link;
+  });
+  return {
+    html: page,
+    tags: river ? [{ tag: 'link', attrs: { rel: 'modulepreload', href: '/' + river.fileName, crossorigin: true } }] : [],
+  };
 }
 
 export default defineConfig(({ mode, command }) => {
   const demo = mode === 'demo' && command === 'build' ? demoBundle() : null;
   const define = {};
   if (demo) define.__FRESHWATER_ASSET_ROOT__ = JSON.stringify('/' + demo.root);
-  if (demo || command === 'serve') define.__FRESHWATER_PACKED_SIZES__ = JSON.stringify(packedSizes(demo));
+  if (demo || command === 'serve') define.__FRESHWATER_DOWNLOAD_SIZES__ = JSON.stringify(downloadSizes(demo));
   return {
     base: command === 'build' && !demo ? './' : '/',
     define,
-    plugins: [{
+    plugins: [demo && {
+      name: 'freshwater-first-paint',
+      transformIndexHtml: { order: 'post', handler: prepareExplorer },
+    }, {
       name: 'freshwater-notices',
       apply: 'build',
       generateBundle() {

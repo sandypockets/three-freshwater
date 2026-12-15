@@ -1,9 +1,9 @@
 import { assetRoot } from '../src/shared/assetRoot';
 import { observeDownloads } from '../src/shared/download';
 
-declare const __FRESHWATER_PACKED_SIZES__: Record<string, { packed: number; unpacked: number }>;
+declare const __FRESHWATER_DOWNLOAD_SIZES__: Record<string, { packed: number; unpacked: number }>;
 
-export function trackRiverDownloads(report: (fraction: number) => void, sizes = __FRESHWATER_PACKED_SIZES__) {
+export function trackRiverDownloads(report: (fraction: number) => void, sizes = __FRESHWATER_DOWNLOAD_SIZES__) {
   const files = new Map(Object.entries(sizes).map(([path, size]) => [
     `${assetRoot}/${path}`, { ...size, received: 0 },
   ]));

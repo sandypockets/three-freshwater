@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadPhotoSurface } from './photoTextures';
+import type { Surface } from './textures';
 import type { BridgeWater } from './bridgeWater';
 
 export const PIER_WASH_SPAN = 32;
@@ -8,12 +9,24 @@ export const pierWash = {
   pierWashMap: { value: null as THREE.Texture | null },
   pierPatch: { value: new THREE.Vector4() },
 };
-export type Mineral = 'rock' | 'limestone' | 'concrete' | 'sandstone' | 'wetConcrete' | 'wetMasonry' | 'masonry';
+type Stone = 'rock' | 'limestone' | 'concrete' | 'sandstone';
+export type Mineral = Stone | 'wetConcrete' | 'wetMasonry' | 'masonry';
 const materials = new WeakMap<THREE.Material, WeakMap<BridgeWater, Map<Mineral, THREE.Material>>>();
-const surfaces = new Map<Mineral, ReturnType<typeof loadPhotoSurface>>();
+const surfaces = new Map<Stone, Promise<Surface | undefined>>();
 
 export function bridgeSurfacesReady() {
   return Promise.allSettled(surfaces.values());
+}
+
+export function loadBridgeSurface(texture: Stone) {
+  const cached = surfaces.get(texture);
+  if (cached) return cached;
+  const maps = loadPhotoSurface(texture, texture === 'rock' ? '#c5c0b2' : '#ddd9cf', 4).catch(() => {
+    surfaces.delete(texture);
+    return undefined;
+  });
+  surfaces.set(texture, maps);
+  return maps;
 }
 
 export function bridgeMineral(base: THREE.Material, finish: Mineral, water: BridgeWater) {
@@ -30,19 +43,11 @@ export function bridgeMineral(base: THREE.Material, finish: Mineral, water: Brid
   const masonry = finish === 'wetMasonry' || finish === 'masonry';
   const texture = masonry ? 'limestone' : finish === 'wetConcrete' ? 'concrete' : finish;
   stone.normalScale.setScalar(texture === 'concrete' ? 0.42 : 0.62);
-  let maps = surfaces.get(texture);
-  if (!maps) {
-    maps = loadPhotoSurface(texture, finish === 'rock' ? '#c5c0b2' : '#ddd9cf', 4);
-    surfaces.set(texture, maps);
-  }
-  void maps
-    .then((surface) => {
-      Object.assign(stone, { map: surface.map, normalMap: surface.normalMap, roughnessMap: surface.roughnessMap });
-      stone.needsUpdate = true;
-    })
-    .catch(() => {
-      if (surfaces.get(texture) === maps) surfaces.delete(texture);
-    });
+  void loadBridgeSurface(texture).then(surface => {
+    if (!surface) return;
+    Object.assign(stone, { map: surface.map, normalMap: surface.normalMap, roughnessMap: surface.roughnessMap });
+    stone.needsUpdate = true;
+  });
   stone.customProgramCacheKey = () =>
     base.customProgramCacheKey() + '/bridge-mineral/' + finish + '/' + water.channels.length;
   stone.onBeforeCompile = (shader, renderer) => {

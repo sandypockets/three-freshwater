@@ -12,6 +12,7 @@ import { createDiveCover } from './diveCover';
 import { createWeedBeds } from './diveWeeds';
 import { createDiveParticles } from './diveParticles';
 import { createFish } from './diveFish';
+import { sceneTextures, type LoadImage } from './diveTextures';
 import { createDiveStructures, loadDiveStructures, type DryBridges, type InitialBridge } from '../environment/diveStructures';
 import type { DiveWater, DiveGear } from '../water/diveWaters';
 
@@ -67,13 +68,13 @@ function createBed(scene: THREE.Scene, textures: ReturnType<typeof bedTextures>)
   };
 }
 
-export async function createDiveScene(bridges: DryBridges, initial?: InitialBridge) {
-  const textures = bedTextures();
+export async function createDiveScene(bridges: DryBridges, initial?: InitialBridge, loadImage?: LoadImage) {
+  const { textures, specimens, ready } = sceneTextures(loadImage);
   const scene = new THREE.Scene(),
     haze = new THREE.FogExp2(0x477f72, 0.056);
   scene.fog = haze;
   const addInstances = createDiveInstances(scene);
-  const [records, cover] = await Promise.all([loadDiveStructures(initial), createDiveCover(addInstances), loadWaves()]);
+  const [records, cover] = await Promise.all([loadDiveStructures(initial), createDiveCover(addInstances), loadWaves(), ready]);
   const pierWash = createPierWash();
   const shore = createSurfaceProbe('air'),
     riverbed = createSurfaceProbe('water'),
@@ -87,7 +88,7 @@ export async function createDiveScene(bridges: DryBridges, initial?: InitialBrid
     weeds = createWeedBeds(addInstances),
     structures = createDiveStructures(scene, records, textures, bridges);
   const blocked = (p: THREE.Vector3, d: THREE.Vector3, n: number) => structures.blocked(p, d, n) || cover.blocked(p, d, n);
-  const fish = createFish(addInstances, blocked);
+  const fish = createFish(addInstances, blocked, specimens);
   const air = createDiveParticles(scene);
   const sun = new THREE.DirectionalLight(0xffefd0, 2.1),
     ambient = new THREE.HemisphereLight(0xa4d7ca, 0x70684c, 1.32);
@@ -127,6 +128,7 @@ export async function createDiveScene(bridges: DryBridges, initial?: InitialBrid
       return renderer.compileAsync(scene, camera);
     },
     resetWaterline() { waterline.reset(); pierWash.hide(); },
+    showAir: structures.showAir,
     hideAir() { structures.hideAir(); pierWash.hide(); },
     inside: (p: THREE.Vector3) => structures.inside(p) || cover.inside(p),
     draw(
