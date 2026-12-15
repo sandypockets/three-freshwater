@@ -1,3 +1,4 @@
+import { decodeGrid } from '../shared/gridCompression';
 import { assetRoot } from '../shared/assetRoot';
 import { fetchPacked } from '../shared/landmarks';
 import { LEVEL } from '../environment/canal';
@@ -111,6 +112,7 @@ export function loadDiveWater(id: Waterway) {
   let load = loads.get(id);
   if (!load) {
     load = fetchPacked(`${assetRoot}/dive-${id}.bin.gz`, 300000, () => {})
+      .then(decodeGrid)
       .then((bytes) => new DiveWater(id, bytes))
       .catch((error) => {
         loads.delete(id);

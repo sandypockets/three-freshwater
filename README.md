@@ -35,7 +35,7 @@ Pause, then switch to **Surface** to see the same wave from 60 cm higher. **Look
 
 Run `npm run build:demo` and `npm run preview:demo` to check the static site locally. Serve `dist-demo/` at the root of a domain or subdomain. The separate `npm run build` command still builds the library in `dist/`.
 
-The [live demo](https://freshwater.kobez.dev/) builds from `main`. It imports the renderer directly from `src/`. The demo build hashes the bundled data, models and textures into a versioned directory. Keep long-lived caching limited to versioned files under `/assets/` so browsers can pick up new builds from the HTML.
+The [live demo](https://freshwater.kobez.dev/) builds from `main`. It imports the renderer directly from `src/`. The demo build puts data, models and textures in a directory named by their content hash. It uses lossless delta encoding before gzip for the river depths and ripple animation. The library still accepts the original files. Keep long-lived caching limited to versioned files under `/assets/` so browsers can pick up new builds from the HTML.
 
 If you host the demo on another domain, replace `https://freshwater.kobez.dev` in [index.html](index.html) before building so link previews use your site’s URL and images.
 
@@ -95,6 +95,8 @@ Import from [`src/index.ts`](src/index.ts). The library uses `three@0.185.1` and
 | Simulate a hull without rendering it | [`Boat`, `BOATS` and `BoatWorld`](src/boating/boat.ts) |
 | Render boat waves, spray and foam | [`createBoatWater`](src/water/boatWater.ts) and [`createWake`](src/wakes/boatWake.ts) |
 | Work with changing water levels | [Canal and ice](src/environment/canal.ts) and [the eight Ottawa Locks](src/environment/lockage.ts) |
+
+To build the first nearby bridge in a Web Worker while assets load, pass `{ water: loadDiveWater(site.water), x, z }` as the second argument to `createDiveScene`. Use the starting camera coordinates for `x` and `z`. The [example](examples/river.ts) reuses the same water promise. If workers are unavailable, the scene builds the bridge on the main thread.
 
 The [boating](src/boating/boating.ts) and [diving](src/underwater/diving.ts) modes expect the host application to supply controls, UI elements and scene callbacks. The standalone example uses the dive renderer directly.
 

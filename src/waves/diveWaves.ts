@@ -1,3 +1,4 @@
+import { decodeGrid } from '../shared/gridCompression';
 import * as THREE from 'three';
 import { assetRoot } from '../shared/assetRoot';
 import { retryAsset } from '../shared/download';
@@ -101,7 +102,7 @@ export function loadWaves() {
   return pending ??= retryAsset(readSpectrum).catch(error => { pending = undefined; throw error; });
 }
 async function readSpectrum() {
-  const data = await fetchPacked(`${assetRoot}/underwater/ripple-spectrum.bin.gz`, 1800000, () => {});
+  const data = await fetchPacked(`${assetRoot}/underwater/ripple-spectrum.bin.gz`, 1800000, () => {}).then(decodeGrid);
   if (data.byteLength !== 96 * 96 * 64 * 4) throw Error('Incomplete ripple spectrum');
   const tex = new THREE.DataArrayTexture(new Uint8Array(data), 96, 96, 64);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;

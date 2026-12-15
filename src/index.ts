@@ -1,4 +1,4 @@
-import type { DryBridges } from './environment/diveStructures';
+import type { DryBridges, InitialBridge } from './environment/diveStructures';
 import './boating/boating.css';
 import './shared/touchControls.css';
 
@@ -27,9 +27,9 @@ export { indexWater } from './water/sceneIndex';
 export { mappedWaterLevel, settle, loadIce } from './environment/canal';
 export { createLocks } from './environment/lockage';
 
-export async function createDiveScene(bridges: DryBridges) {
+export async function createDiveScene(bridges: DryBridges, initial?: InitialBridge) {
   const scene = await import('./underwater/diveScene');
-  return scene.createDiveScene(bridges);
+  return scene.createDiveScene(bridges, initial);
 }
 
 export { writeWater } from './water/terrain';

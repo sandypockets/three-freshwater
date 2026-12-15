@@ -1,4 +1,4 @@
-import { ICE, LEVEL } from './canal';
+import { ICE, LEVEL } from './canalLevels';
 import { MeshBuilder, type GeneratedSlot } from '../shared/generate';
 import type { Slot } from '../shared/types';
 
@@ -17,27 +17,28 @@ const SLAB = 1.1;
 /** A point of the line at a distance along it: where, which way, how high, and how wide the decks are there. */
 interface Frame { s: number; x: number; z: number; y: number; tx: number; tz: number; nx: number; nz: number; bed: number; foundation: number; water: number | null; lo: number; hi: number; deck: boolean }
 
+export function bridgeFrames(record: BridgeRecord, bedAt?: (x: number, z: number) => number | null): Frame[] {
+  const st = record.stations, step = record.step;
+  let lastLo = 0, lastHi = 0;
+  const widths = st.map(s => s[5].length ? [Math.min(...s[5].map(i => i[0])), Math.max(...s[5].map(i => i[1]))] : null);
+  for (let i = 0; i < widths.length; i++) if (widths[i]) { [lastLo, lastHi] = widths[i]!; break; }
+  return st.map((s, i) => {
+    const a = st[Math.max(0, i - 1)], b = st[Math.min(st.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
+    const w = widths[i];
+    if (w) [lastLo, lastHi] = w;
+    let foundation = s[3] ?? s[2] - 1;
+    if (bedAt) for (const offset of [lastLo, (lastLo + lastHi) / 2, lastHi]) {
+      const bed = bedAt(s[0] - dz / l * offset, s[1] + dx / l * offset);
+      if (bed !== null) foundation = Math.min(foundation, bed);
+    }
+    return { foundation, s: i * step, x: s[0], z: s[1], y: s[2], tx: dx / l, tz: dz / l, nx: -dz / l, nz: dx / l, bed: s[3] ?? s[2] - 1, water: s[4], lo: lastLo, hi: lastHi, deck: !!w };
+  });
+}
+
 class Line {
-  readonly frames: Frame[];
   readonly length: number;
-  constructor(readonly record: BridgeRecord, bedAt?: (x: number, z: number) => number | null) {
-    const st = record.stations, step = record.step;
-    let lastLo = 0, lastHi = 0;
-    // Where a station has no deck it takes the nearest one's width.
-    const widths = st.map(s => s[5].length ? [Math.min(...s[5].map(i => i[0])), Math.max(...s[5].map(i => i[1]))] : null);
-    for (let i = 0; i < widths.length; i++) if (widths[i]) { [lastLo, lastHi] = widths[i]!; break; }
-    this.frames = st.map((s, i) => {
-      const a = st[Math.max(0, i - 1)], b = st[Math.min(st.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1;
-      const w = widths[i];
-      if (w) [lastLo, lastHi] = w;
-      let foundation = s[3] ?? s[2] - 1;
-      if (bedAt) for (const offset of [lastLo, (lastLo + lastHi) / 2, lastHi]) {
-        const bed = bedAt(s[0] - dz / l * offset, s[1] + dx / l * offset);
-        if (bed !== null) foundation = Math.min(foundation, bed);
-      }
-      return { foundation, s: i * step, x: s[0], z: s[1], y: s[2], tx: dx / l, tz: dz / l, nx: -dz / l, nz: dx / l, bed: s[3] ?? s[2] - 1, water: s[4], lo: lastLo, hi: lastHi, deck: !!w };
-    });
-    this.length = (st.length - 1) * step;
+  constructor(readonly record: BridgeRecord, readonly frames: Frame[]) {
+    this.length = (frames.length - 1) * record.step;
   }
   at(s: number): Frame {
     const step = this.record.step, f = Math.max(0, Math.min(this.frames.length - 1.0001, s / step)), i = Math.floor(f), t = f - i, a = this.frames[i], b = this.frames[i + 1];
@@ -1256,7 +1257,13 @@ const DESIGNS: Record<string, (mesh: MeshBuilder, line: Line) => void> = {
 
 /** Draws one bridge into the builder. */
 export function writeBridge(mesh: MeshBuilder, record: BridgeRecord, bedAt?: (x: number, z: number) => number | null) {
-  DESIGNS[record.id]?.(mesh, new Line(record, bedAt));
+  DESIGNS[record.id]?.(mesh, new Line(record, bridgeFrames(record, bedAt)));
+}
+
+export function buildBridge(record: BridgeRecord, frames: Frame[]) {
+  const mesh = new MeshBuilder();
+  DESIGNS[record.id]?.(mesh, new Line(record, frames));
+  return finishPiece(mesh);
 }
 
 /** What a builder holds, measured from its low corner (`x`, `z`), and how far it reaches from there. */

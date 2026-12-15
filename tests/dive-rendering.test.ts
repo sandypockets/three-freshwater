@@ -34,6 +34,17 @@ test('each camera sees its own instances with matching colours and complete shad
   const version = visible.instanceMatrix.version;
   render();
   assert.equal(visible.instanceMatrix.version, version);
+  source.setColorAt(1, new THREE.Color(0xffffff));
+  source.instanceColor!.needsUpdate = true;
+  assert.deepEqual(render(), [[-5, 0xffffff], [-15, 0x0000ff]]);
+  source.setColorAt(1, new THREE.Color(0x00ff00));
+  source.instanceColor!.needsUpdate = true;
+  camera.far = 7;
+  camera.updateProjectionMatrix();
+  assert.deepEqual(render(), [[-5, 0x00ff00]]);
+  camera.far = 30;
+  camera.updateProjectionMatrix();
+  assert.deepEqual(render(), [[-5, 0x00ff00], [-15, 0x0000ff]]);
   camera.rotation.y = Math.PI;
   assert.deepEqual(render(), [[5, 0xff0000]]);
   source.setMatrixAt(2, new THREE.Matrix4().makeTranslation(0, 0, -10));

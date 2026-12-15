@@ -6,20 +6,60 @@ import { createDiveBridgeFragments, type BridgeFragments } from './diveBridgeFra
 import { bridgeWater, type BridgeWater } from './bridgeWater';
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
-import { writeBridge, finishPiece, type BridgeRecord } from './bridges';
-import { MeshBuilder } from '../shared/generate';
+import { bridgeFrames, buildBridge, type BridgeRecord } from './bridges';
 import { wetMaterial, type bedTextures } from '../underwater/diveMaterials';
 import type { Slot } from '../shared/types';
 import type { DiveWater } from '../water/diveWaters';
 
-export async function loadDiveStructures() {
+export interface InitialBridge {
+  water: Promise<DiveWater>;
+  x: number;
+  z: number;
+}
+
+function nearby(record: BridgeRecord, x: number, z: number) {
+  return record.stations.some(s => Math.abs(s[0] - x) < 100 && Math.abs(s[1] - z) < 100);
+}
+
+function survey(record: BridgeRecord, water: DiveWater) {
+  return bridgeFrames(record, (x, z) => water.depth(x, z) > 0.1 ? water.bed(x, z) : null);
+}
+
+async function prepareBridge(water: DiveWater, record: BridgeRecord) {
+  let worker: Worker;
+  try {
+    worker = new Worker(new URL('./bridge.worker.ts', import.meta.url), { type: 'module' });
+  } catch {
+    return undefined;
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const part = await new Promise<ReturnType<typeof buildBridge>>((resolve, reject) => {
+      timer = setTimeout(() => reject(new Error('Bridge worker timed out')), 10000);
+      worker.onmessage = event => resolve(event.data);
+      worker.onerror = worker.onmessageerror = reject;
+      worker.postMessage([record, survey(record, water)]);
+    });
+    return { water, record, part };
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+    worker.terminate();
+  }
+}
+
+export async function loadDiveStructures(initial?: InitialBridge) {
   const json = async (file: string) => {
     const r = await fetch(`${assetRoot}/${file}`);
     if (!r.ok) throw Error(file + ' could not be loaded');
     return r.json();
   };
-  const [pieces, quays] = await Promise.all([json('setpieces.json'), json('dive-quays.json')]);
-  return { bridges: pieces.bridges as BridgeRecord[], quays: quays as number[][] };
+  const [pieces, quays, water] = await Promise.all([json('setpieces.json'), json('dive-quays.json'), initial?.water]);
+  const bridges = pieces.bridges as BridgeRecord[];
+  const first = initial && bridges.find(record => nearby(record, initial.x, initial.z));
+  const prepared = water && first ? await prepareBridge(water, first) : undefined;
+  return { bridges, quays: quays as number[][], prepared };
 }
 
 export interface DryBridges {
@@ -98,14 +138,14 @@ export function createDiveStructures(
       besidePier = false;
       for (const item of bridges.values()) item.group.visible = false;
       for (const record of data.bridges) {
-        if (!record.stations.some((s) => Math.abs(s[0] - x) < 100 && Math.abs(s[1] - z) < 100)) continue;
+        if (!nearby(record, x, z)) continue;
         const key = water.id + record.id;
         let entry = bridges.get(key);
         if (!entry) {
-          const builder = new MeshBuilder();
-          writeBridge(builder, record, (px, pz) => (water.depth(px, pz) > 0.1 ? water.bed(px, pz) : null));
-          const part = finishPiece(builder),
-            group = new THREE.Group(),
+          const part = data.prepared?.record === record && data.prepared.water === water
+            ? data.prepared.part
+            : buildBridge(record, survey(record, water));
+          const group = new THREE.Group(),
             solids: MeshBVH[] = [];
           group.position.set(part.x, 0, part.z);
           const channels = bridgeWater(record);
@@ -140,6 +180,7 @@ export function createDiveStructures(
           besidePier = entry.solids.some(solid => solid.intersectsBox(washBounds, localAxes));
         }
       }
+      data.prepared = undefined;
       const positions: number[] = [],
         uvs: number[] = [];
       walls.length = 0;

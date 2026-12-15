@@ -36,10 +36,12 @@ export const scattering = `
       float deep=max(0.,diveLevel-sampleAt.y);
       vec2 entry=sampleAt.xz+deep*diveSun.xz/max(.4,diveSun.y);
       shafts+=shaftField(entry*.79)*exp(-deep*.12-float(j)*span*.018);
-      vec3 lampRay=sampleAt-lampAt;
-      float along=dot(lampRay,lampAim);
-      float cone=length(lampRay-lampAim*along)/max(.22,along);
-      beam+=(1.-smoothstep(.08,.43,cone))*smoothstep(.1,.8,along)*exp(-max(0.,along)*.32);
+      if(lampOn!=0.){
+        vec3 lampRay=sampleAt-lampAt;
+        float along=dot(lampRay,lampAim);
+        float cone=length(lampRay-lampAim*along)/max(.22,along);
+        beam+=(1.-smoothstep(.08,.43,cone))*smoothstep(.1,.8,along)*exp(-max(0.,along)*.32);
+      }
       sampleAt+=stepRay;
     }
     float D=distanceToEye*extinction;
@@ -135,14 +137,23 @@ export function waterVolume() {
       lampAim: diveLight.lampAim,
       lampOn: diveLight.lampOn,
     },
-    vertexShader: `varying vec3 world;void main(){world=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
+    vertexShader: `varying vec3 world;
+      void main(){
+        world=(modelMatrix*vec4(position,1.)).xyz;
+        gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+        #ifdef USE_REVERSED_DEPTH_BUFFER
+          gl_Position.z=0.;
+        #else
+          gl_Position.z=gl_Position.w;
+        #endif
+      }`,
     fragmentShader: `varying vec3 world;uniform float diveDay,diveLevel,diveTime;${scattering}
       void main(){gl_FragColor=vec4(waterPath(diveHaze,world),1.);
       #include <colorspace_fragment>
       }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(75, 24, 12), m);
-  mesh.renderOrder = -5;
+  mesh.renderOrder = 2;
   return mesh;
 }
 

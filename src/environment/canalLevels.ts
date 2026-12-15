@@ -1,0 +1,1 @@
+export const LEVEL = 21.3, DRAWDOWN = 1.8, ICE = LEVEL - DRAWDOWN;

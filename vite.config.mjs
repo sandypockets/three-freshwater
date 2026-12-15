@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { globSync, readFileSync } from 'node:fs';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { encodeGrid } from './src/shared/gridCompression.ts';
 import { defineConfig } from 'vite';
 
 const demoAssets = [
@@ -7,11 +9,17 @@ const demoAssets = [
   'textures/*', 'underwater/*',
 ];
 
+function demoAsset(path, source) {
+  if (path === 'dive-river.bin.gz') return gzipSync(encodeGrid(gunzipSync(source), 2, 1), { level: 9 });
+  if (path === 'underwater/ripple-spectrum.bin.gz') return gzipSync(encodeGrid(gunzipSync(source), 4, 96), { level: 9 });
+  return source;
+}
+
 function demoBundle() {
   const cwd = 'public/assets/freshwater';
   const hash = createHash('sha256');
   const assets = globSync(demoAssets, { cwd }).map(path => path.replaceAll('\\', '/')).sort().map(path => {
-    const source = readFileSync(`${cwd}/${path}`);
+    const source = demoAsset(path, readFileSync(`${cwd}/${path}`));
     hash.update(JSON.stringify([path, source.length])).update(source);
     return { path, source };
   });
@@ -21,6 +29,7 @@ function demoBundle() {
 export default defineConfig(({ mode, command }) => {
   const demo = mode === 'demo' && command === 'build' ? demoBundle() : null;
   return {
+    base: command === 'build' && !demo ? './' : '/',
     define: demo ? { __FRESHWATER_ASSET_ROOT__: JSON.stringify('/' + demo.root) } : {},
     plugins: [{
       name: 'freshwater-notices',

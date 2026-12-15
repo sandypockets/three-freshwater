@@ -16,24 +16,26 @@ export async function createRiver(canvas: HTMLCanvasElement, context: WebGL2Rend
   light.position.copy(sun);
   const sky = new Sky();
   sky.scale.setScalar(6000);
+  sky.renderOrder = 1;
   sky.material.uniforms.sunPosition.value.copy(sun);
   scene.add(sky, light, new THREE.HemisphereLight(0xd8ecff, 0xaba48c, 1.3));
   scene.fog = new THREE.FogExp2(0xc9e3ec, 0.0028);
 
   const [site] = diveSites;
   const stone = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const [x, z] = site.waterlineAt ?? [site.x, site.z];
+  const loadingWater = loadDiveWater(site.water);
   const [water, dive] = await Promise.all([
-    loadDiveWater(site.water),
+    loadingWater,
     createDiveScene({
       present: () => false,
       material: (slot, id, levels) => bridgeFinish(stone, slot, id, levels),
       fragments: new Map(),
       revision: () => 0,
-    }),
+    }, { water: loadingWater, x, z }),
   ]);
 
   const place = createCameraPath(water, camera);
-  const [x, z] = site.waterlineAt ?? [site.x, site.z];
   dive.place(water, x, z);
   await new Promise(resolve => setTimeout(resolve, 0));
   void bridgeSurfacesReady().then(() => {

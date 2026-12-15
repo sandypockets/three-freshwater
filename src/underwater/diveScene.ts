@@ -12,7 +12,7 @@ import { createDiveCover } from './diveCover';
 import { createWeedBeds } from './diveWeeds';
 import { createDiveParticles } from './diveParticles';
 import { createFish } from './diveFish';
-import { createDiveStructures, loadDiveStructures, type DryBridges } from '../environment/diveStructures';
+import { createDiveStructures, loadDiveStructures, type DryBridges, type InitialBridge } from '../environment/diveStructures';
 import type { DiveWater, DiveGear } from '../water/diveWaters';
 
 function createBed(scene: THREE.Scene, textures: ReturnType<typeof bedTextures>) {
@@ -67,13 +67,13 @@ function createBed(scene: THREE.Scene, textures: ReturnType<typeof bedTextures>)
   };
 }
 
-export async function createDiveScene(bridges: DryBridges) {
+export async function createDiveScene(bridges: DryBridges, initial?: InitialBridge) {
   const textures = bedTextures();
   const scene = new THREE.Scene(),
     haze = new THREE.FogExp2(0x477f72, 0.056);
   scene.fog = haze;
   const addInstances = createDiveInstances(scene);
-  const [records, cover] = await Promise.all([loadDiveStructures(), createDiveCover(addInstances), loadWaves()]);
+  const [records, cover] = await Promise.all([loadDiveStructures(initial), createDiveCover(addInstances), loadWaves()]);
   const pierWash = createPierWash();
   const shore = createSurfaceProbe('air'),
     riverbed = createSurfaceProbe('water'),

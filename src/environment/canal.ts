@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { assetRoot } from '../shared/assetRoot';
 import { canalIce } from '../water/surfaces';
 import type { Ground, Vec2 } from '../shared/types';
+import { ICE, LEVEL } from './canalLevels';
 
-export const LEVEL = 21.3, DRAWDOWN = 1.8, ICE = LEVEL - DRAWDOWN;
+export { ICE, LEVEL, DRAWDOWN } from './canalLevels';
 
 const inRing = (ring: Vec2[], x: number, z: number) => { let inside = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > z) !== (b[1] > z) && x < a[0] + (z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) inside = !inside; } return inside; };
 
