@@ -4,6 +4,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { encodeGrid } from './src/shared/gridCompression.ts';
 import { defineConfig } from 'vite';
 
+const assetDirectory = 'public/assets/freshwater';
 const demoAssets = [
   'dive-river.bin.gz', 'setpieces.json', 'dive-quays.json',
   'textures/*', 'underwater/*',
@@ -15,22 +16,39 @@ function demoAsset(path, source) {
   return source;
 }
 
+function assetPaths() {
+  return globSync(demoAssets, { cwd: assetDirectory }).map(path => path.replaceAll('\\', '/')).sort();
+}
+
 function demoBundle() {
-  const cwd = 'public/assets/freshwater';
   const hash = createHash('sha256');
-  const assets = globSync(demoAssets, { cwd }).map(path => path.replaceAll('\\', '/')).sort().map(path => {
-    const source = demoAsset(path, readFileSync(`${cwd}/${path}`));
+  const assets = assetPaths().map(path => {
+    const source = demoAsset(path, readFileSync(`${assetDirectory}/${path}`));
     hash.update(JSON.stringify([path, source.length])).update(source);
     return { path, source };
   });
   return { root: `assets/freshwater/${hash.digest('hex').slice(0, 16)}`, assets };
 }
 
+function packedSizes(demo) {
+  const sizes = {};
+  const files = demo?.assets ?? assetPaths().map(path => ({ path }));
+  for (const { path, source } of files) {
+    if (!path.endsWith('.gz')) continue;
+    const file = source ?? readFileSync(`${assetDirectory}/${path}`);
+    sizes[path] = { packed: file.length, unpacked: file.readUInt32LE(file.length - 4) };
+  }
+  return sizes;
+}
+
 export default defineConfig(({ mode, command }) => {
   const demo = mode === 'demo' && command === 'build' ? demoBundle() : null;
+  const define = {};
+  if (demo) define.__FRESHWATER_ASSET_ROOT__ = JSON.stringify('/' + demo.root);
+  if (demo || command === 'serve') define.__FRESHWATER_PACKED_SIZES__ = JSON.stringify(packedSizes(demo));
   return {
     base: command === 'build' && !demo ? './' : '/',
-    define: demo ? { __FRESHWATER_ASSET_ROOT__: JSON.stringify('/' + demo.root) } : {},
+    define,
     plugins: [{
       name: 'freshwater-notices',
       apply: 'build',

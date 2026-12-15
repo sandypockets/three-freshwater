@@ -1,4 +1,8 @@
+import { trackRiverDownloads } from './loading';
+
 const statusText = document.querySelector<HTMLElement>('#status')!;
+const progress = document.querySelector<HTMLElement>('#progress')!;
+const percent = document.querySelector<HTMLElement>('#percent')!;
 const canvas = document.querySelector('canvas')!;
 const poster = document.querySelector<HTMLImageElement>('#poster')!;
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-view]')];
@@ -8,6 +12,20 @@ const level = document.querySelector<HTMLInputElement>('#level')!;
 const motion = document.querySelector<HTMLButtonElement>('#motion')!;
 let failed = false;
 let selectView: ((snap: boolean) => void) | undefined;
+
+function showProgress(value: number, stage: string) {
+  if (failed || progress.ariaValueNow === String(value)) return;
+  if (statusText.textContent !== stage) statusText.textContent = stage;
+  progress.ariaValueNow = String(value);
+  progress.style.setProperty('--loaded', String(value / 100));
+  percent.textContent = value + '%';
+}
+
+function finishLoading(message: string) {
+  progress.hidden = true;
+  percent.textContent = '';
+  statusText.textContent = message;
+}
 
 function highlight() {
   buttons.forEach((button, index) => {
@@ -31,7 +49,7 @@ function showStills() {
   selectView = undefined;
   canvas.hidden = actions.hidden = depth.hidden = true;
   poster.hidden = false;
-  statusText.textContent = '3D unavailable · Explore the four still views';
+  finishLoading('3D unavailable · Explore the four still views');
 }
 
 async function start() {
@@ -42,6 +60,7 @@ async function start() {
   }
   canvas.addEventListener('webglcontextlost', showStills);
   const { createRiver } = await import('./river');
+  if (failed) return;
   let scheduled = false;
   let ready = false;
   function redraw() {
@@ -50,7 +69,14 @@ async function start() {
     requestAnimationFrame(frame);
   }
 
-  const river = await createRiver(canvas, gl, redraw);
+  showProgress(8, 'Loading the river…');
+  const stopTracking = trackRiverDownloads(fraction => {
+    showProgress(8 + Math.floor(80 * fraction), fraction === 1 ? 'Preparing the scene…' : 'Loading the river…');
+  });
+  const river = await createRiver(canvas, gl, redraw).finally(stopTracking);
+  if (failed) return;
+  showProgress(96, 'Rendering the first view…');
+  await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
   if (failed) return;
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let time = 6;
@@ -107,9 +133,11 @@ async function start() {
   ready = true;
   frame(previous);
   if (failed) return;
+  showProgress(100, 'View ready');
   poster.hidden = true;
   actions.hidden = depth.hidden = false;
-  statusText.textContent = 'Drag to look around';
+  await Promise.allSettled(poster.getAnimations().map(animation => animation.finished));
+  if (!failed) finishLoading('Drag to look around');
 }
 
 start().catch(error => {

@@ -1,3 +1,11 @@
+type DownloadProgress = (url: string, received: number, encoding: string | null) => void;
+const observers = new Set<DownloadProgress>();
+
+export function observeDownloads(report: DownloadProgress) {
+  observers.add(report);
+  return () => observers.delete(report);
+}
+
 export function fetchAsset(url: string, signal?: AbortSignal, reload = false) {
   return fetch(url, { signal, cache: reload ? 'reload' : 'default' });
 }
@@ -10,7 +18,16 @@ export async function download(url: string, idle = 15000, progress?: (received: 
   try {
     const response = await fetchAsset(url, control.signal, reload);
     if (!response.ok) throw new Error(`${response.status} for ${url}`);
-    if (!response.body) return new Uint8Array(await response.arrayBuffer());
+    const encoding = response.headers.get('content-encoding');
+    function received(length: number) {
+      progress?.(length);
+      for (const report of observers) report(url, length, encoding);
+    }
+    if (!response.body) {
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      received(bytes.length);
+      return bytes;
+    }
     const reader = response.body.getReader(), chunks: Uint8Array[] = [];
     let length = 0;
     for (;;) {
@@ -18,7 +35,7 @@ export async function download(url: string, idle = 15000, progress?: (received: 
       const { done, value } = await reader.read();
       if (done) break;
       chunks.push(value); length += value.length;
-      progress?.(length);
+      received(length);
     }
     const bytes = new Uint8Array(length);
     let at = 0;

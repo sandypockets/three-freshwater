@@ -27,7 +27,9 @@ npm ci --ignore-scripts
 npm run dev -- --open
 ```
 
-The [Waterline explorer](examples/waterline.ts) opens at Alexandra Bridge. Drag to look around, or focus the scene and use the arrow keys. Move the depth slider to dive. **Reset camera** or **Home** returns to the waterline.
+The [Waterline explorer](examples/waterline.ts) opens at Alexandra Bridge. You can switch views while the progress bar tracks downloads and scene preparation. The first 3D frame opens in the view you selected.
+
+Drag to look around, or focus the scene and use the arrow keys. Move the depth slider to dive. **Reset camera** or **Home** returns to the waterline.
 
 Pause, then switch to **Surface** to see the same wave from 60 cm higher. **Look up** and **Riverbed** take you closer to the pier. Reduced motion starts the scene paused. If WebGL is unavailable, the four views show still images.
 
