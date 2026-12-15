@@ -27,7 +27,7 @@ npm ci --ignore-scripts
 npm run dev -- --open
 ```
 
-The [Waterline explorer](examples/waterline.ts) opens at Alexandra Bridge. You can switch views while the progress bar tracks downloads and scene preparation. The first 3D frame opens in the view you selected.
+The [Waterline explorer](examples/waterline.ts) opens at Alexandra Bridge. You can switch views as the water rises during loading. When it reaches the top, the scene opens in the view you selected.
 
 Drag to look around, or focus the scene and use the arrow keys. Move the depth slider to dive. **Reset camera** or **Home** returns to the waterline.
 

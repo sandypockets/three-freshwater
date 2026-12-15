@@ -1,0 +1,77 @@
+#progress {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  background: linear-gradient(#032437a8, #021b2ac2);
+}
+#tide {
+  --shore: calc(var(--bottom) + 78px + clamp(38px, 10vw, 54px));
+  --wave-height: min(7vh, clamp(38px, 4.5vw, 70px));
+  position: absolute;
+  inset: 0;
+  transform: translateY(max(var(--wave-height), calc((100% - var(--shore)) * (1 - var(--loaded, 0)))));
+  background:
+    linear-gradient(#128488, transparent 23%),
+    conic-gradient(from 152deg at 36% -14%, transparent, #87ffe713 8deg, transparent 11deg,
+      #87ffe70a 14deg, transparent 21deg, #87ffe713 25deg, transparent 28deg,
+      #87ffe71a 38deg, transparent 43deg, #87ffe70d 46deg, transparent 53deg),
+    radial-gradient(ellipse at 36% 0, #65fde033, transparent 60%),
+    linear-gradient(#057680d9, #013a50ab 55%, #001f35cc);
+}
+#progress[aria-valuenow="100"] #tide { transform: translateY(0); }
+.swell, .crest {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  width: calc(100% + var(--period));
+  height: var(--wave-height);
+  background: url('./wave.svg') 0 bottom / var(--period) 100% repeat-x;
+}
+.swell {
+  --period: clamp(490px, 68vw, 1000px);
+  height: calc(var(--wave-height) * 1.12);
+  opacity: .56;
+}
+.crest { --period: clamp(430px, 55vw, 820px); }
+#progress:not([hidden]) ~ section .feedback {
+  position: absolute;
+  inset: auto 0 50vh;
+  margin: 0;
+  padding: min(7vh, 52px) 0;
+  transform: translateY(50%);
+  font-size: 14px;
+  text-shadow: 0 1px 4px #002629, 0 1px 12px #002629;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #00192170, transparent);
+}
+#percent {
+  display: block;
+  margin-bottom: 3px;
+  font-size: clamp(44px, 7vmin, 72px);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.05em;
+  line-height: 1.2;
+  text-shadow: 0 2px 6px #00181c77, 0 2px 18px #00181c40;
+}
+#percent::after {
+  content: "%";
+  margin-left: .15em;
+  color: var(--mint);
+  font-size: .55em;
+}
+@media (max-height: 520px) {
+  #tide { --shore: 88px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #tide { transition: transform .24s ease-out; }
+  .crest { animation: drift 7s linear infinite; }
+  .swell { animation: drift 11s linear infinite reverse; }
+  #poster[hidden], #progress[hidden] {
+    opacity: 0;
+    transition: opacity .32s ease-out, display .32s allow-discrete;
+  }
+}
+@keyframes drift {
+  to { transform: translateX(calc(-1 * var(--period))); }
+}

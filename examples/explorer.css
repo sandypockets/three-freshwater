@@ -1,3 +1,5 @@
+@import './tide.css';
+
 :root {
   color-scheme: dark;
   font: 500 14px/1.25 system-ui, sans-serif;
@@ -120,47 +122,9 @@ section {
   text-align: center;
 }
 .feedback {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  row-gap: 8px;
-  width: min(320px, 92%);
   margin: 0 auto 14px;
   font-size: 13px;
-}
-#status, #percent { text-shadow: 0 1px 5px #00181c, 0 0 12px #00181c; }
-#percent { color: var(--mint); font-variant-numeric: tabular-nums; font-weight: 650; }
-.feedback:has(#progress:not([hidden])) { text-align: left; }
-#progress {
-  position: relative;
-  grid-column: 1 / -1;
-  height: 4px;
-  border-radius: 4px;
-  overflow: hidden;
-  background: #e6ffff4d;
-  box-shadow: 0 1px 5px #00181c80;
-}
-#progress::before, #progress::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--mint);
-  transform: scaleX(var(--loaded, 0));
-  transform-origin: left;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #progress::before { transition: transform .18s ease-out; }
-  #progress::after {
-    background: linear-gradient(90deg, transparent 35%, #e2fffb99, transparent 65%);
-    animation: flow 1.6s ease-in-out infinite;
-  }
-  #poster[hidden] {
-    opacity: 0;
-    transition: opacity .32s ease-out, display .32s allow-discrete;
-  }
-}
-@keyframes flow {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(50%); }
+  text-shadow: 0 1px 5px #00181c, 0 0 12px #00181c;
 }
 .views { display: flex; gap: 4px; padding: 6px; }
 .views button {

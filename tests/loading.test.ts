@@ -4,7 +4,7 @@ import { trackRiverDownloads } from '../examples/loading.ts';
 import { assetRoot } from '../src/shared/assetRoot.ts';
 import { download } from '../src/shared/download.ts';
 
-test('the loading bar weights packed bytes even when the server decodes gzip', async t => {
+test('the rising waterline tracks packed bytes even when the server decodes gzip', async t => {
   const progress: number[] = [];
   const stop = trackRiverDownloads(value => progress.push(value), {
     'depth.gz': { packed: 20, unpacked: 400 },

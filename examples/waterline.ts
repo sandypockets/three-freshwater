@@ -2,6 +2,7 @@ import { trackRiverDownloads } from './loading';
 
 const statusText = document.querySelector<HTMLElement>('#status')!;
 const progress = document.querySelector<HTMLElement>('#progress')!;
+const tide = document.querySelector<HTMLElement>('#tide')!;
 const percent = document.querySelector<HTMLElement>('#percent')!;
 const canvas = document.querySelector('canvas')!;
 const poster = document.querySelector<HTMLImageElement>('#poster')!;
@@ -17,13 +18,13 @@ function showProgress(value: number, stage: string) {
   if (failed || progress.ariaValueNow === String(value)) return;
   if (statusText.textContent !== stage) statusText.textContent = stage;
   progress.ariaValueNow = String(value);
-  progress.style.setProperty('--loaded', String(value / 100));
-  percent.textContent = value + '%';
+  tide.style.setProperty('--loaded', String(value / 100));
+  percent.textContent = String(value);
 }
 
 function finishLoading(message: string) {
   progress.hidden = true;
-  percent.textContent = '';
+  percent.hidden = true;
   statusText.textContent = message;
 }
 
@@ -132,12 +133,14 @@ async function start() {
   resize();
   ready = true;
   frame(previous);
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   if (failed) return;
   showProgress(100, 'View ready');
+  await Promise.allSettled(tide.getAnimations().map(animation => animation.finished));
+  if (failed) return;
   poster.hidden = true;
   actions.hidden = depth.hidden = false;
-  await Promise.allSettled(poster.getAnimations().map(animation => animation.finished));
-  if (!failed) finishLoading('Drag to look around');
+  finishLoading('Drag to look around');
 }
 
 start().catch(error => {

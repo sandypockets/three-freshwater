@@ -22,6 +22,12 @@
     <main>
       <canvas tabindex="0" aria-label="Ottawa River at Alexandra Bridge. Drag or use arrow keys to look around. Press Home to reset." hidden></canvas>
       <img id="poster" src="/docs/media/waterline.jpg" fetchpriority="high" alt="A wave crosses the view of Alexandra Bridge">
+      <div id="progress" role="progressbar" aria-label="Loading the 3D view" aria-valuenow="0">
+        <div id="tide">
+          <div class="swell"></div>
+          <div class="crest"></div>
+        </div>
+      </div>
       <header>
         <div>
           <h1>
@@ -49,9 +55,8 @@
       </div>
       <section aria-label="Camera controls">
         <div class="feedback">
+          <span id="percent" aria-hidden="true">0</span>
           <p id="status" role="status">Starting 3D view…</p>
-          <span id="percent" aria-hidden="true"></span>
-          <div id="progress" role="progressbar" aria-label="Loading the 3D view"></div>
         </div>
         <div class="views glass" role="group" aria-label="Camera view">
           <button data-view="surface" aria-pressed="false"><img alt="" src="/docs/media/surface.jpg">Surface</button>

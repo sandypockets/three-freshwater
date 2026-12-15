@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 64" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#83fbe1"/>
+      <stop offset=".45" stop-color="#25b4ae"/>
+      <stop offset=".86" stop-color="#13878a"/>
+      <stop offset=".96" stop-color="#128488"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#water)" stroke="#affff0" stroke-width="1.8" d="M-4 30.4L0 30C64 24 103 49 179 43S281 8 354 12S454 43 514 40S601 23 634 25S683 41 724 39S768 33 800 30L804 29.6V66H-4Z"/>
+  <path fill="#e4fffb" opacity=".65" d="M244 29Q309 4 377 15Q321 10 291 22Q278 21 244 29M560 33Q615 17 652 28Q621 24 608 29Q584 27 560 33"/>
+  <path fill="#086f77" opacity=".4" d="M32 32Q92 35 130 47Q87 39 72 41ZM291 30Q330 15 413 29Q354 23 349 26Q330 23 291 30M462 40Q508 48 574 34Q512 54 462 40"/>
+  <g fill="#b6fff2" opacity=".6">
+    <ellipse cx="64" cy="37" rx="4" ry=".7"/>
+    <ellipse cx="147" cy="50" rx="10" ry=".8"/>
+    <ellipse cx="165" cy="50" rx="3" ry=".6"/>
+    <ellipse cx="193" cy="45" rx="5" ry=".6"/>
+    <ellipse cx="273" cy="36" rx="7" ry=".8"/>
+    <ellipse cx="323" cy="20" rx="9" ry=".8"/>
+    <ellipse cx="340" cy="19" rx="4" ry=".6"/>
+    <ellipse cx="374" cy="27" rx="6" ry=".8"/>
+    <ellipse cx="537" cy="48" rx="5" ry=".5"/>
+    <ellipse cx="622" cy="32" rx="8" ry=".8"/>
+    <ellipse cx="754" cy="42" rx="5" ry=".8"/>
+  </g>
+</svg>
