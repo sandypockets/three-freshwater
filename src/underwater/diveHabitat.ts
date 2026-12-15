@@ -1,3 +1,4 @@
+import type { AddDiveInstances } from './diveInstances';
 import * as THREE from 'three';
 import { wetMaterial, type bedTextures } from './diveMaterials';
 import type { DiveWater } from '../water/diveWaters';
@@ -80,7 +81,7 @@ function stone() {
   return g;
 }
 
-export function createHabitat(scene: THREE.Scene, textures: ReturnType<typeof bedTextures>) {
+export function createHabitat(addInstances: AddDiveInstances, textures: ReturnType<typeof bedTextures>) {
   const plantMat = wetMaterial(
     { side: THREE.DoubleSide, vertexColors: true, roughness: 0.72 },
     `
@@ -97,10 +98,9 @@ export function createHabitat(scene: THREE.Scene, textures: ReturnType<typeof be
   });
   const make = (g: THREE.BufferGeometry, m: THREE.Material, n: number) => {
     const mesh = new THREE.InstancedMesh(g, m, n);
-    mesh.frustumCulled = false;
     mesh.receiveShadow = true;
     mesh.castShadow = true;
-    scene.add(mesh);
+    addInstances(mesh, m === plantMat ? 0.3 : 0);
     return mesh;
   };
   const rocks = make(stone(), mineral, 2500),

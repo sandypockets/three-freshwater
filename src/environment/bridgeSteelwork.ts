@@ -39,16 +39,16 @@ function rivetButton(
       const t = (i * Math.PI * 2) / segments,
         u = r * Math.cos(t),
         v = r * Math.sin(t);
-      buffer.positions.push(...offset(around(seat, x, y, u * radius, v * radius), normal, h * radius));
-      buffer.normals.push(...unit(around(scale(normal, rise), x, y, u, v)));
-      buffer.colors.push(...colour);
+      buffer.positions.vector(offset(around(seat, x, y, u * radius, v * radius), normal, h * radius));
+      buffer.normals.vector(unit(around(scale(normal, rise), x, y, u, v)));
+      buffer.colors.vector(colour);
       buffer.uvs.push(u, v);
     }
   }
   const tip = start + segments * rings.length;
-  buffer.positions.push(...offset(seat, normal, (head === 'splice' ? 0.76 : 0.66) * radius));
-  buffer.normals.push(...normal);
-  buffer.colors.push(...colour);
+  buffer.positions.vector(offset(seat, normal, (head === 'splice' ? 0.76 : 0.66) * radius));
+  buffer.normals.vector(normal);
+  buffer.colors.vector(colour);
   buffer.uvs.push(0, 0);
   const triangle = (a: number, b: number, c: number) => buffer.indices.push(a, forward ? b : c, forward ? c : b);
   for (let i = 0; i < segments; i++) {

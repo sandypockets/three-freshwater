@@ -1,3 +1,4 @@
+import { createDiveInstances } from './diveInstances';
 import { createPierWash } from '../wakes/divePierWash';
 import * as THREE from 'three';
 import { bedTextures, diveLight, wetMaterial, waterVolume } from './diveMaterials';
@@ -71,7 +72,8 @@ export async function createDiveScene(bridges: DryBridges) {
   const scene = new THREE.Scene(),
     haze = new THREE.FogExp2(0x477f72, 0.056);
   scene.fog = haze;
-  const [records, cover] = await Promise.all([loadDiveStructures(), createDiveCover(scene), loadWaves()]);
+  const addInstances = createDiveInstances(scene);
+  const [records, cover] = await Promise.all([loadDiveStructures(), createDiveCover(addInstances), loadWaves()]);
   const pierWash = createPierWash();
   const shore = createSurfaceProbe('air'),
     riverbed = createSurfaceProbe('water'),
@@ -81,11 +83,11 @@ export async function createDiveScene(bridges: DryBridges) {
   const volume = waterVolume();
   scene.add(sheet, volume);
   const bed = createBed(scene, textures),
-    habitat = createHabitat(scene, textures),
-    weeds = createWeedBeds(scene),
+    habitat = createHabitat(addInstances, textures),
+    weeds = createWeedBeds(addInstances),
     structures = createDiveStructures(scene, records, textures, bridges);
   const blocked = (p: THREE.Vector3, d: THREE.Vector3, n: number) => structures.blocked(p, d, n) || cover.blocked(p, d, n);
-  const fish = createFish(scene, blocked);
+  const fish = createFish(addInstances, blocked);
   const air = createDiveParticles(scene);
   const sun = new THREE.DirectionalLight(0xffefd0, 2.1),
     ambient = new THREE.HemisphereLight(0xa4d7ca, 0x70684c, 1.32);
@@ -121,6 +123,9 @@ export async function createDiveScene(bridges: DryBridges) {
     place,
     blocked,
     sight: fish.sight,
+    prepareUnderwater(renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) {
+      return renderer.compileAsync(scene, camera);
+    },
     resetWaterline() { waterline.reset(); pierWash.hide(); },
     hideAir() { structures.hideAir(); pierWash.hide(); },
     inside: (p: THREE.Vector3) => structures.inside(p) || cover.inside(p),

@@ -35,6 +35,8 @@ Pause, then switch to **Surface** to see the same wave from 60 cm higher. **Look
 
 Run `npm run build:demo` and `npm run preview:demo` to check the static site locally. Serve `dist-demo/` at the root of a domain or subdomain. The separate `npm run build` command still builds the library in `dist/`.
 
+The [live demo](https://freshwater.kobez.dev/) builds from `main`. It imports the renderer directly from `src/`. The demo build hashes the bundled data, models and textures into a versioned directory. Keep long-lived caching limited to versioned files under `/assets/` so browsers can pick up new builds from the HTML.
+
 If you host the demo on another domain, replace `https://freshwater.kobez.dev` in [index.html](index.html) before building so link previews use your site’s URL and images.
 
 For Vercel, import the repository root with Node.js 24.x. [vercel.json](vercel.json) sets the install command, build command and output directory. No environment variables or backend are required. To use a subdomain, add it under **Settings → Domains** and follow the [DNS instructions](https://vercel.com/docs/domains/working-with-domains/add-a-domain) for that project.

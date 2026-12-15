@@ -35,7 +35,11 @@ export async function createRiver(canvas: HTMLCanvasElement, context: WebGL2Rend
   const place = createCameraPath(water, camera);
   const [x, z] = site.waterlineAt ?? [site.x, site.z];
   dive.place(water, x, z);
-  void bridgeSurfacesReady().then(redraw);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  void bridgeSurfacesReady().then(() => {
+    redraw();
+    return dive.prepareUnderwater(renderer, camera);
+  });
   return {
     look: bindLook(canvas, redraw),
     reset: dive.resetWaterline,

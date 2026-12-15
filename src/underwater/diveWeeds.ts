@@ -1,3 +1,4 @@
+import type { AddDiveInstances } from './diveInstances';
 import * as THREE from 'three';
 import { wetMaterial } from './diveMaterials';
 import { diveSites, type DiveWater } from '../water/diveWaters';
@@ -110,7 +111,7 @@ function crown() {
   g.computeVertexNormals();
   return g;
 }
-export function createWeedBeds(scene: THREE.Scene) {
+export function createWeedBeds(addInstances: AddDiveInstances) {
   const material = wetMaterial(
     {
       map: featheryLeaf(),
@@ -129,9 +130,8 @@ export function createWeedBeds(scene: THREE.Scene) {
   const plants = new THREE.InstancedMesh(crown(), material, 600),
     pose = new THREE.Object3D();
   plants.count = 0;
-  plants.frustumCulled = false;
   plants.receiveShadow = true;
-  scene.add(plants);
+  addInstances(plants, 0.4);
   return (water: DiveWater, x: number, z: number) => {
     plants.count = 0;
     function patch(px: number, pz: number, seed: number, radius: number, height: number, n: number) {

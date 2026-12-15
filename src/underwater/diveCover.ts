@@ -1,3 +1,4 @@
+import type { AddDiveInstances } from './diveInstances';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshBVH } from 'three-mesh-bvh';
@@ -76,15 +77,14 @@ async function scan(id: string) {
   return { g, material, tree };
 }
 
-export async function createDiveCover(scene: THREE.Scene) {
+export async function createDiveCover(addInstances: AddDiveInstances) {
   const names = ['timber', 'shelf', 'stone'] as const;
   const scans = await Promise.all(['dead_tree_trunk_02', 'rock_face_02', 'rock_09'].map(scan));
   const groups = scans.map(({ g, material }) => {
     const mesh = new THREE.InstancedMesh(g, material, 84);
     mesh.count = 0;
     mesh.receiveShadow = mesh.castShadow = true;
-    mesh.frustumCulled = false;
-    scene.add(mesh);
+    addInstances(mesh);
     return mesh;
   });
   const transform = new THREE.Object3D(),

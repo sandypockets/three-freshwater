@@ -1,3 +1,4 @@
+import { bridgeSections } from './bridgeSections';
 import { assetRoot } from '../shared/assetRoot';
 import { PIER_WASH_SPAN } from './bridgeMineral';
 import { bridgeFinish } from './bridgeFinish';
@@ -72,9 +73,16 @@ export function createDiveStructures(
         if (needed && !entry.air) {
           entry.air = entry.group.clone(false);
           entry.air.position.copy(entry.group.position);
+          const materials = new Map<Slot, THREE.Material>();
           for (const source of entry.group.children) {
             const mesh = source as THREE.Mesh;
-            const dry = new THREE.Mesh(mesh.geometry, dryBridges.material(mesh.userData.slot, entry.id, entry.channels));
+            const slot = mesh.userData.slot as Slot;
+            let material = materials.get(slot);
+            if (!material) {
+              material = dryBridges.material(slot, entry.id, entry.channels);
+              materials.set(slot, material);
+            }
+            const dry = new THREE.Mesh(mesh.geometry, material);
             dry.castShadow = dry.receiveShadow = true;
             entry.air.add(dry);
           }
@@ -111,13 +119,14 @@ export function createDiveStructures(
             g.setIndex(new THREE.BufferAttribute(s.indices, 1));
             const base = slot === 'concrete' || slot === 'limestone' || slot === 'bridgeAshlar' ? mineral : metal;
             const material = bridgeFinish(base, slot, record.id, channels);
-            const mesh = new THREE.Mesh(g, material);
-            mesh.userData.slot = slot;
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
-            group.add(mesh);
             g.computeBoundingBox();
             if (g.boundingBox!.min.y <= water.surface) solids.push(new MeshBVH(g));
+            for (const section of bridgeSections(g)) {
+              const mesh = new THREE.Mesh(section, material);
+              mesh.userData.slot = slot;
+              mesh.castShadow = mesh.receiveShadow = true;
+              group.add(mesh);
+            }
           }
           entry = { id: record.id, group, solids, channels };
           bridges.set(key, entry);

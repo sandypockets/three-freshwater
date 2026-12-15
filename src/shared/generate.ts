@@ -7,11 +7,17 @@ export class Grow<T extends Float32Array | Float64Array | Uint32Array> {
   length = 0;
   constructor(private readonly make: new (length: number) => T) { this.data = new make(96); }
   push(...values: number[]) {
-    const count = values.length, end = this.length + count;
-    if (end > this.data.length) { const grown = new this.make(Math.max(end, this.data.length * 2)); grown.set(this.data.subarray(0, this.length)); this.data = grown; }
-    const data = this.data;
-    for (let i = 0, at = this.length; i < count; i++) data[at + i] = values[i];
-    this.length = end;
+    this.append(values);
+  }
+  append(values: number[]) {
+    const at = this.take(values.length);
+    for (let i = 0; i < values.length; i++) this.data[at + i] = values[i];
+  }
+  vector(value: P3) {
+    const at = this.take(3);
+    this.data[at] = value[0];
+    this.data[at + 1] = value[1];
+    this.data[at + 2] = value[2];
   }
   /** Makes room for `count` more values and says where they start: whoever asked writes them into `data`. */
   take(count: number) {
@@ -45,9 +51,12 @@ export class MeshBuilder {
   quad(slot: Slot, p0: P3, p1: P3, p2: P3, p3: P3, n: P3, uv: number[], color: P3) {
     const buffer = this.buffer(slot);
     const base = buffer.positions.length / 3;
-    buffer.positions.push(...p0, ...p1, ...p2, ...p3);
-    for (let i = 0; i < 4; i++) { buffer.normals.push(...n); buffer.colors.push(...color); }
-    buffer.uvs.push(...uv);
+    buffer.positions.vector(p0);
+    buffer.positions.vector(p1);
+    buffer.positions.vector(p2);
+    buffer.positions.vector(p3);
+    for (let i = 0; i < 4; i++) { buffer.normals.vector(n); buffer.colors.vector(color); }
+    buffer.uvs.append(uv);
     const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
     const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
     const facing = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
@@ -58,9 +67,11 @@ export class MeshBuilder {
   tri(slot: Slot, p0: P3, p1: P3, p2: P3, n: P3, uv: number[], color: P3) {
     const buffer = this.buffer(slot);
     const base = buffer.positions.length / 3;
-    buffer.positions.push(...p0, ...p1, ...p2);
-    for (let i = 0; i < 3; i++) { buffer.normals.push(...n); buffer.colors.push(...color); }
-    buffer.uvs.push(...uv);
+    buffer.positions.vector(p0);
+    buffer.positions.vector(p1);
+    buffer.positions.vector(p2);
+    for (let i = 0; i < 3; i++) { buffer.normals.vector(n); buffer.colors.vector(color); }
+    buffer.uvs.append(uv);
     const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
     const vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
     const facing = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2];
